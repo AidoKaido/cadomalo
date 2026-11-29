@@ -1,0 +1,214 @@
+{
+  "_comment": "Page copy that used to live inside scripts/build-pages.js. Merged over ui.json + ui-extra.json. {placeholders} are filled in by the build (prices, titles); keep them when editing.",
+  "en": {
+    "meta": {
+      "shopTitle": "Shop Kids’ Books & Printable Activities",
+      "collectionsTitle": "Picture Book Collections for Kids in 4 Languages",
+      "saleTitle": "Kids’ Book Bundles & Collection Savings",
+      "aboutTitle": "About Cadomalo — Books Created by a Midwife",
+      "blogTitle": "Blog: Ideas for Curious Kids and Their Parents",
+      "contactDescription": "Questions about an order or a Cadomalo product? Write to us — we reply within 2 working days."
+    },
+    "images": {
+      "homeHero": "/images/home/hero-mini-kit.webp",
+      "homePeekLeft": "/images/products/discovery-lab/01.webp",
+      "homePeekRight": "/images/products/bundle/01.webp",
+      "founder": "/assets/multilingual-book.png",
+      "menu": "/assets/kids-lying.png"
+    },
+    "alt": {
+      "kit": "The My Amazing Body Mini Discovery Kit: the cover and pages from the 5 senses mission",
+      "founder": "Illustration: an open book with the English, French, German and Spanish flags",
+      "coverOf": "Cover of {title}",
+      "coversOf": "Covers: {title}",
+      "insidePage": "Inside page — {title}",
+      "preview": "product preview"
+    },
+    "priceSave": "You save",
+    "contactForm": {
+      "name": "Your name",
+      "email": "Your email",
+      "msg": "Message",
+      "send": "Send message",
+      "ok": "Thank you — we reply within 2 working days.",
+      "err": "Something went wrong. Please email support@cadomalo.com."
+    },
+    "thanksPage": {
+      "title": "Thank you for your order!",
+      "order": "Order",
+      "sentTo": "A receipt is on its way to",
+      "summary": "Your order",
+      "total": "Total paid",
+      "dlH": "Your downloads",
+      "dlWait": "Preparing your download links…",
+      "dlNone": "Your download links are on their way by email. If nothing arrives within 15 minutes (check spam), write to support@cadomalo.com.",
+      "steps": [
+        {
+          "h": "Download your files",
+          "p": "Use the buttons above — they work on a computer, tablet or phone."
+        },
+        {
+          "h": "Check your email",
+          "p": "We also email your download links, and Stripe sends your receipt. Have a look in spam if you don’t see them."
+        },
+        {
+          "h": "Print and enjoy",
+          "p": "Print at 100% (“actual size”) at home or at any copy shop, as often as you need for your family."
+        }
+      ],
+      "help": "Questions about your order? Write to support@cadomalo.com — we answer within 2 working days.",
+      "missing": "We couldn’t load your order details, but your payment went through if you reached this page from checkout. Email support@cadomalo.com with any questions.",
+      "unpaid": "Your payment is not complete yet. If you were charged, email support@cadomalo.com with your order number.",
+      "cta": "Keep exploring",
+      "nboKicker": "One more idea",
+      "nboH": "Complete the Human Body Wonders library",
+      "nboP": "All 10 Human Body Wonders books — head to teeth, in four languages.",
+      "nboCta": "Add to basket",
+      "nboOffer": "Your buyer-only price",
+      "nboOfferCta": "Yes, add it for",
+      "reviewH": "Loving it?",
+      "reviewP": "Tell other parents how it went — verified buyers get 15% off their next order.",
+      "reviewCta": "Write a review"
+    },
+    "funnel": {
+      "videoLabel": "Product demo video",
+      "optin": {
+        "seoTitle": "Free Mini Discovery Kit: a 5 senses science mission — Cadomalo",
+        "seoDescription": "Get the free My Amazing Body Mini Discovery Kit: one real science mission about the 5 senses for ages 5–7, ready to print tonight.",
+        "eyebrow": "Free Mini Discovery Kit · ages 5–7",
+        "h1": "One real science mission.",
+        "h2": "Free, tonight.",
+        "lead": "The **My Amazing Body Mini Discovery Kit** is Mission 1 of our Discovery Lab: your child explores the 5 senses with simple experiments, cut-outs and a discovery passport. Print it in minutes.",
+        "benefits": [
+          "All of Mission 1 — the 5 senses — with hands-on experiments and cut-outs",
+          "A grown-up guide, the discovery passport and a certificate to celebrate",
+          "One short PDF (US Letter or A4), straight to your inbox"
+        ],
+        "langNote": "The kit is in English.",
+        "langNoteFr": "Le kit est en anglais.",
+        "pageAlt": "A page from the Mini Discovery Kit"
+      },
+      "thankYou": {
+        "seoTitle": "Your Mini Discovery Kit is on its way — Cadomalo",
+        "seoDescription": "Your free Mini Discovery Kit is on its way.",
+        "step": "Your Mini Discovery Kit is on its way — check your inbox in a few minutes.",
+        "h1": "Unlock all 5 missions: a one-time offer, just for you",
+        "lead": "Your free kit is Mission 1. Get the full **My Amazing Body Discovery Lab** — 38 pages, all 5 hands-on science missions — for a fraction of the shop price.",
+        "imgAlt": "My Amazing Body Discovery Lab printable pages",
+        "timer": "This price is reserved for you for",
+        "cta": "Yes! Unlock all 5 missions for {price}",
+        "note": "Instant PDF download · secure Stripe checkout · 30-day happiness promise",
+        "expired": "This offer has expired. The Discovery Lab is still available in the shop at {price}.",
+        "expiredLink": "See it in the shop",
+        "singles": "Or pick single books for {price} each",
+        "skip": "No thanks, I’ll just wait for my free kit"
+      },
+      "mhOffer": {
+        "seoTitle": "Add Medical Heroes — Cadomalo",
+        "seoDescription": "A one-time offer on the Medical Heroes collection.",
+        "step": "Your order is confirmed — your files are ready on the next page.",
+        "h1": "Wait! Add all 10 Medical Heroes books with one click",
+        "lead": "Doctors, nurses, dentists, paramedics and more — ten picture books in four languages that make every check-up feel familiar. Added to your order with the card you just used, no forms.",
+        "imgAlt": "Medical Heroes collection",
+        "coverAlt": "Medical Heroes book cover",
+        "compare": "Bought one by one, the 10 books are {price}.",
+        "benefits": [
+          "10 picture books, 58 pages each, with colouring pages",
+          "Every page in English, French, Spanish and German",
+          "Instant PDF download — added to this order"
+        ],
+        "cta": "Yes! Add Medical Heroes for {price}",
+        "note": "One click — charged to the card you just used. 30-day happiness promise.",
+        "singles": "Or pick single books for {price} each",
+        "skip": "No thanks, take me to my downloads"
+      },
+      "review": {
+        "seoTitle": "Write a review — Cadomalo",
+        "seoDescription": "Share your experience with a Cadomalo product.",
+        "eyebrow": "Reviews",
+        "h1": "Tell other parents how it went",
+        "lead": "Honest reviews help other families choose — the good and the not-so-good. Verified buyers (we check your order email) get a 15% code for their next order once the review is approved.",
+        "product": "Product",
+        "choose": "Choose a product…",
+        "rating": "Your rating",
+        "name": "Your first name (shown with the review)",
+        "text": "Your review",
+        "textPlaceholder": "What did your child think? How did you use it?",
+        "photo": "Add a photo (optional)",
+        "email": "Order email (not shown — used to verify your purchase and send your 15% code)",
+        "send": "Send my review"
+      }
+    }
+  },
+  "fr": {
+    "meta": {
+      "shopTitle": "Livres et activités à imprimer pour enfants",
+      "collectionsTitle": "Collections de livres pour enfants en 4 langues",
+      "saleTitle": "Coffrets de livres pour enfants à prix réduit",
+      "aboutTitle": "À propos — livres créés par une sage-femme",
+      "blogTitle": "Blog : idées pour enfants curieux",
+      "contactDescription": "Une question sur une commande ou un produit Cadomalo ? Écrivez-nous, nous répondons sous 2 jours ouvrés."
+    },
+    "images": {
+      "homeHero": "/images/home/hero-mini-kit.webp",
+      "homePeekLeft": "/images/products/discovery-lab/01.webp",
+      "homePeekRight": "/images/products/bundle/01.webp",
+      "founder": "/assets/multilingual-book.png",
+      "menu": "/assets/kids-lying.png"
+    },
+    "alt": {
+      "kit": "Le mini kit découverte Mon corps incroyable : la couverture et des pages de la mission des 5 sens",
+      "founder": "Illustration : un livre ouvert entouré des drapeaux anglais, français, allemand et espagnol",
+      "coverOf": "Couverture de {title}",
+      "coversOf": "Couvertures : {title}",
+      "insidePage": "Page intérieure — {title}",
+      "preview": "aperçu"
+    },
+    "priceSave": "Vous économisez",
+    "contactForm": {
+      "name": "Votre nom",
+      "email": "Votre e-mail",
+      "msg": "Message",
+      "send": "Envoyer le message",
+      "ok": "Merci — nous répondons sous 2 jours ouvrés.",
+      "err": "Une erreur est survenue. Écrivez-nous à support@cadomalo.com."
+    },
+    "thanksPage": {
+      "title": "Merci pour votre commande !",
+      "order": "Commande",
+      "sentTo": "Un reçu arrive à",
+      "summary": "Votre commande",
+      "total": "Total payé",
+      "dlH": "Vos téléchargements",
+      "dlWait": "Préparation de vos liens de téléchargement…",
+      "dlNone": "Vos liens de téléchargement arrivent par e-mail. Si rien n’arrive sous 15 minutes (pensez aux spams), écrivez à support@cadomalo.com.",
+      "steps": [
+        {
+          "h": "Téléchargez vos fichiers",
+          "p": "Utilisez les boutons ci-dessus — ils fonctionnent sur ordinateur, tablette ou téléphone."
+        },
+        {
+          "h": "Vérifiez vos e-mails",
+          "p": "Nous vous envoyons aussi vos liens par e-mail, et Stripe vous envoie le reçu. Pensez à regarder dans les spams."
+        },
+        {
+          "h": "Imprimez et profitez",
+          "p": "Imprimez à 100 % (« taille réelle ») chez vous ou en boutique, autant que nécessaire pour votre famille."
+        }
+      ],
+      "help": "Une question sur votre commande ? Écrivez à support@cadomalo.com — nous répondons sous 2 jours ouvrés.",
+      "missing": "Nous n’avons pas pu charger le détail de votre commande, mais si vous arrivez ici depuis le paiement, il a bien été accepté. Écrivez à support@cadomalo.com pour toute question.",
+      "unpaid": "Votre paiement n’est pas encore finalisé. Si vous avez été débité, écrivez à support@cadomalo.com avec votre numéro de commande.",
+      "cta": "Continuer la visite",
+      "nboKicker": "Une idée de plus",
+      "nboH": "Complétez la bibliothèque Merveilles du corps",
+      "nboP": "Les 10 livres Merveilles du corps — de la tête aux dents, en quatre langues.",
+      "nboCta": "Ajouter au panier",
+      "nboOffer": "Votre prix client",
+      "nboOfferCta": "Oui, ajoutez-le pour",
+      "reviewH": "Ça vous plaît ?",
+      "reviewP": "Racontez aux autres parents — les acheteurs vérifiés reçoivent 15 % sur leur prochaine commande.",
+      "reviewCta": "Donner mon avis"
+    }
+  }
+}

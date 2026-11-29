@@ -44,7 +44,7 @@ export function renderProductBody(p, lang, t, d) {
   const {images, videos} = media
   const pages = d.pages || []
   const title = p.title[lang]
-  const mockAlt = (i) => `${title} — ${lang === 'fr' ? 'aperçu' : 'product preview'} ${i + 1}`
+  const mockAlt = (i) => `${title} — ${t.alt.preview} ${i + 1}`
   /* every still image, in gallery order: cover, real inside pages, then mockups */
   const stills = [
     ...images.slice(0, 1).map((src) => ({src, w: 800, h: 800, alt: d.coverAlt || title})),

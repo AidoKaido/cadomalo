@@ -5,6 +5,10 @@
     "hidden": false,
     "langs": "PDF · EN",
     "id": "routine",
+    "slug": {
+      "en": "morning-bedtime-routine-busy-book",
+      "fr": "cahier-routine-du-matin-et-du-soir"
+    },
     "type": "kit",
     "category": "kit",
     "price": 9.99,
@@ -166,6 +170,10 @@
     "hidden": false,
     "langs": "PDF · EN",
     "id": "discovery-lab",
+    "slug": {
+      "en": "my-amazing-body-discovery-lab",
+      "fr": "mon-labo-de-decouverte-du-corps"
+    },
     "type": "kit",
     "category": "kit",
     "price": 9.99,
@@ -328,6 +336,10 @@
     "hidden": false,
     "langs": "PDF · EN",
     "id": "party-kit",
+    "slug": {
+      "en": "birthday-adventure-party-kit",
+      "fr": "kit-de-fete-d-anniversaire-aventure"
+    },
     "type": "party",
     "category": "party",
     "price": 9.99,
@@ -489,6 +501,10 @@
     "hidden": false,
     "langs": "Canva template · EN",
     "id": "birthday-wish",
+    "slug": {
+      "en": "the-magical-birthday-wish",
+      "fr": "le-voeu-d-anniversaire-magique"
+    },
     "type": "party",
     "category": "party",
     "price": 9.99,
@@ -654,6 +670,10 @@
     "hidden": false,
     "langs": "PDF · EN",
     "id": "wonder-island",
+    "slug": {
+      "en": "wonder-island-escape-room",
+      "fr": "l-ile-aux-merveilles-escape-game"
+    },
     "type": "kit",
     "category": "kit",
     "price": 9.99,
@@ -811,6 +831,10 @@
   },
   {
     "id": "bundle",
+    "slug": {
+      "en": "human-body-wonders-all-10-books",
+      "fr": "merveilles-du-corps-les-10-livres"
+    },
     "type": "bundle",
     "category": "bundle",
     "collection": "hbw",
@@ -1009,6 +1033,10 @@
   },
   {
     "id": "mh-bundle",
+    "slug": {
+      "en": "medical-heroes-all-10-books",
+      "fr": "les-heros-de-la-sante-les-10-livres"
+    },
     "type": "bundle",
     "category": "bundle",
     "collection": "mh",
@@ -1198,6 +1226,10 @@
   },
   {
     "id": "ultimate-human-body",
+    "slug": {
+      "en": "ultimate-human-body-learning-pack",
+      "fr": "pack-ultime-decouvrir-le-corps-humain"
+    },
     "type": "bundle",
     "category": "bundle",
     "collection": "hbw",
@@ -1400,6 +1432,10 @@
   },
   {
     "id": "head",
+    "slug": {
+      "en": "inside-my-amazing-head",
+      "fr": "dans-ma-tete-extraordinaire"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -1551,6 +1587,10 @@
   },
   {
     "id": "lungs",
+    "slug": {
+      "en": "my-busy-breathing-lungs",
+      "fr": "mes-poumons-respirent-sans-arret"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -1701,6 +1741,10 @@
   },
   {
     "id": "stomach",
+    "slug": {
+      "en": "my-stomach-mixing-machine",
+      "fr": "mon-estomac-melangeur"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -1851,6 +1895,10 @@
   },
   {
     "id": "bones",
+    "slug": {
+      "en": "my-strong-body-bones",
+      "fr": "mes-os-super-solides"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2000,6 +2048,10 @@
   },
   {
     "id": "muscles",
+    "slug": {
+      "en": "my-muscles-make-me-move",
+      "fr": "mes-muscles-me-font-bouger"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2150,6 +2202,10 @@
   },
   {
     "id": "skin",
+    "slug": {
+      "en": "my-skin-super-suit",
+      "fr": "ma-peau-mon-super-costume"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2304,6 +2360,10 @@
   },
   {
     "id": "blood",
+    "slug": {
+      "en": "blood-s-amazing-body-journey",
+      "fr": "l-incroyable-voyage-du-sang-dans-le-corps"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2458,6 +2518,10 @@
   },
   {
     "id": "eyes",
+    "slug": {
+      "en": "my-eyes-see-everything",
+      "fr": "mes-yeux-voient-tout"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2612,6 +2676,10 @@
   },
   {
     "id": "ears",
+    "slug": {
+      "en": "my-ears-catch-sounds",
+      "fr": "mes-oreilles-captent-les-sons"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2765,6 +2833,10 @@
   },
   {
     "id": "teeth",
+    "slug": {
+      "en": "my-super-strong-teeth",
+      "fr": "mes-dents-super-fortes"
+    },
     "type": "book",
     "category": "book",
     "collection": "hbw",
@@ -2918,6 +2990,10 @@
   },
   {
     "id": "mh01",
+    "slug": {
+      "en": "the-doctor-listens-closely",
+      "fr": "le-docteur-ecoute-attentivement"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3064,6 +3140,10 @@
   },
   {
     "id": "mh02",
+    "slug": {
+      "en": "nurses-make-care-better",
+      "fr": "les-infirmiers-prennent-soin-de-nous"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3209,6 +3289,10 @@
   },
   {
     "id": "mh03",
+    "slug": {
+      "en": "pharmacists-prepare-helpful-medicines",
+      "fr": "les-pharmaciens-preparent-nos-medicaments"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3354,6 +3438,10 @@
   },
   {
     "id": "mh04",
+    "slug": {
+      "en": "paramedics-race-to-help",
+      "fr": "les-secouristes-foncent-pour-aider"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3499,6 +3587,10 @@
   },
   {
     "id": "mh05",
+    "slug": {
+      "en": "midwives-welcome-new-babies",
+      "fr": "les-sages-femmes-accueillent-les-bebes"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3644,6 +3736,10 @@
   },
   {
     "id": "mh06",
+    "slug": {
+      "en": "physiotherapists-make-movement-stronger",
+      "fr": "les-kines-renforcent-nos-mouvements"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3789,6 +3885,10 @@
   },
   {
     "id": "mh07",
+    "slug": {
+      "en": "dentists-protect-every-smile",
+      "fr": "les-dentistes-protegent-nos-sourires"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -3935,6 +4035,10 @@
   },
   {
     "id": "mh08",
+    "slug": {
+      "en": "laboratory-scientists-find-clues",
+      "fr": "les-biologistes-cherchent-des-indices"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -4080,6 +4184,10 @@
   },
   {
     "id": "mh09",
+    "slug": {
+      "en": "psychologists-help-big-feelings",
+      "fr": "les-psychologues-apaisent-les-grosses-emotions"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -4225,6 +4333,10 @@
   },
   {
     "id": "mh10",
+    "slug": {
+      "en": "dietitians-help-bodies-grow",
+      "fr": "les-dieteticiens-nous-aident-a-grandir"
+    },
     "type": "book",
     "category": "book",
     "collection": "mh",
@@ -4370,6 +4482,10 @@
   },
   {
     "id": "body-mini-kit",
+    "slug": {
+      "en": "my-amazing-body-mini-discovery-kit",
+      "fr": "mon-corps-incroyable-mini-kit-decouverte"
+    },
     "type": "kit",
     "category": "kit",
     "collection": null,
@@ -4411,6 +4527,10 @@
   },
   {
     "id": "routine-sample",
+    "slug": {
+      "en": "free-morning-bedtime-routine-sample",
+      "fr": "echantillon-gratuit-routine-du-matin-et-du-soir"
+    },
     "type": "kit",
     "category": "kit",
     "collection": null,
@@ -4445,6 +4565,10 @@
   },
   {
     "id": "goose",
+    "slug": {
+      "en": "silly-goose-tumbler-wrap",
+      "fr": "wrap-tumbler-silly-goose"
+    },
     "type": "wrap",
     "img": "img/tumbler-goose-card.png",
     "gallery": [
@@ -4599,6 +4723,10 @@
   },
   {
     "id": "girl",
+    "slug": {
+      "en": "just-a-girl-pink-tumbler-wrap",
+      "fr": "wrap-tumbler-just-a-girl-rose"
+    },
     "type": "wrap",
     "img": "img/tumbler-girl-card.png",
     "gallery": [

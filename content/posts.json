@@ -1,6 +1,10 @@
 [
   {
     "id": "human-skeleton",
+    "slug": {
+      "en": "teaching-children-about-the-human-skeleton",
+      "fr": "faire-decouvrir-le-squelette-humain-aux-enfants"
+    },
     "img": "/images/blog/human-skeleton.webp",
     "imgAlt": {
       "en": "A child gasps at a glowing X-ray of their own waving hand",
@@ -387,6 +391,10 @@
   },
   {
     "id": "explain-digestion",
+    "slug": {
+      "en": "how-to-explain-digestion-to-a-4-year-old",
+      "fr": "comment-expliquer-la-digestion-a-un-enfant-de-4-ans"
+    },
     "img": "/images/blog/explain-digestion.webp",
     "imgAlt": {
       "en": "A tiny explorer rides a water slide through a cartoon tummy",
@@ -729,6 +737,10 @@
   },
   {
     "id": "dental-hygiene",
+    "slug": {
+      "en": "how-to-teach-kids-about-dental-hygiene",
+      "fr": "comment-apprendre-l-hygiene-dentaire-aux-enfants"
+    },
     "img": "/images/blog/dental-hygiene.webp",
     "imgAlt": {
       "en": "A superhero toothbrush chases sugar-bug monsters off a smiling tooth",
@@ -1027,6 +1039,10 @@
   },
   {
     "id": "indoor-party-games",
+    "slug": {
+      "en": "15-indoor-birthday-party-games-for-kids",
+      "fr": "15-jeux-d-anniversaire-en-interieur-pour-les-enfants"
+    },
     "img": "/images/blog/indoor-party-games.webp",
     "imgAlt": {
       "en": "Kids in party hats freeze mid-dance in a living room on a rainy day",
@@ -1395,6 +1411,10 @@
   },
   {
     "id": "escape-room-at-home",
+    "slug": {
+      "en": "how-to-organize-a-kids-escape-room-at-home",
+      "fr": "comment-organiser-un-escape-game-pour-enfants-a-la-maison"
+    },
     "img": "/images/blog/escape-room-at-home.webp",
     "imgAlt": {
       "en": "Two young explorers find a glowing treasure map next to a locked chest",
@@ -1733,6 +1753,10 @@
   },
   {
     "id": "body-activities",
+    "slug": {
+      "en": "15-human-body-activities-for-preschoolers",
+      "fr": "15-activites-sur-le-corps-humain-pour-les-enfants-de-maternelle"
+    },
     "img": "/images/blog/body-activities.webp",
     "imgAlt": {
       "en": "A child listens to a parent’s heartbeat with a homemade paper-cup stethoscope",
@@ -2070,6 +2094,10 @@
   },
   {
     "id": "morning-routine",
+    "slug": {
+      "en": "how-to-create-a-morning-routine-for-kids",
+      "fr": "comment-creer-une-routine-du-matin-pour-les-enfants"
+    },
     "img": "/images/blog/morning-routine.webp",
     "imgAlt": {
       "en": "A proud child ticks off a picture routine chart while the alarm clock collapses",
@@ -2399,6 +2427,10 @@
   },
   {
     "id": "doctor-appointment",
+    "slug": {
+      "en": "how-to-prepare-your-child-for-a-doctor-s-appointment",
+      "fr": "comment-preparer-son-enfant-a-un-rendez-vous-chez-le-medecin"
+    },
     "img": "/images/blog/doctor-appointment.webp",
     "imgAlt": {
       "en": "A brave child in a cape checks a teddy bear’s heartbeat at the doctor’s office",
@@ -2751,6 +2783,10 @@
   },
   {
     "id": "talk-about-the-body",
+    "slug": {
+      "en": "how-to-talk-to-young-children-about-their-body",
+      "fr": "comment-parler-du-corps-humain-aux-jeunes-enfants"
+    },
     "img": "/images/blog/talk-about-the-body.webp",
     "imgAlt": {
       "en": "A toddler on a parent’s lap dreams of a smiling heart, lungs, brain and bones",
@@ -3032,6 +3068,10 @@
   },
   {
     "id": "multilingual-habits",
+    "slug": {
+      "en": "raising-multilingual-kids-5-gentle-habits",
+      "fr": "elever-des-enfants-multilingues-5-habitudes-douces"
+    },
     "img": "/images/blog/multilingual-habits.webp",
     "imgAlt": {
       "en": "A family at breakfast surrounded by colourful speech bubbles",
@@ -3319,6 +3359,10 @@
   },
   {
     "id": "coloring-and-memory",
+    "slug": {
+      "en": "why-coloring-helps-children-remember-what-they-read",
+      "fr": "pourquoi-colorier-aide-les-enfants-a-retenir-ce-qu-ils-lisent"
+    },
     "img": "/images/blog/coloring-and-memory.webp",
     "imgAlt": {
       "en": "A lion leaps out of the coloured half of a child’s colouring book",
@@ -3595,6 +3639,10 @@
   },
   {
     "id": "first-why-questions",
+    "slug": {
+      "en": "a-midwife-s-guide-to-the-why-years",
+      "fr": "le-guide-d-une-sage-femme-pour-l-age-des-pourquoi"
+    },
     "img": "/images/blog/first-why-questions.webp",
     "imgAlt": {
       "en": "A curious child studies a worm with a magnifying glass under a rainbow",
