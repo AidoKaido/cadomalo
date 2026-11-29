@@ -215,7 +215,6 @@ async function fulfil(o) {
 
   const sold = o.products.filter((p) => !FREE_IDS.has(p.id))
   const site = sold.filter((p) => p.source === 'site')
-  const legacy = sold.filter((p) => p.source !== 'site')
   const {downloads, missing} = buildDownloads(o.catalog, site, {sid: o.orderId, baseUrl: o.base})
   const manualTitles = missing.map((p) => p.title)
 
@@ -235,26 +234,6 @@ async function fulfil(o) {
       console.log(`[stripe-webhook] ${downloads.length} download link(s) → ${o.email} (${o.orderId})`)
     } catch (err) {
       console.error(`[stripe-webhook] download email failed for ${o.orderId}:`, err.message)
-    }
-  }
-
-  // Legacy Sanity digital products (data/products.json) keep their old flow.
-  for (const product of legacy) {
-    if (product.fulfillment === 'manual' || product.productType !== 'digital') {
-      manualTitles.push(product.title)
-      continue
-    }
-    const fileUrl = product.digitalFile?.url
-    if (!fileUrl) {
-      manualTitles.push(product.title)
-      continue
-    }
-    try {
-      await sendLegacyDigitalEmail({email: o.email, name: o.name, product, fileUrl, fileName: product.digitalFile?.originalFilename || `${product.slug}.pdf`, orderId: o.orderId})
-      delivered = true
-    } catch (err) {
-      console.error(`[stripe-webhook] legacy delivery failed for ${product.slug}:`, err.message)
-      manualTitles.push(product.title)
     }
   }
 
@@ -443,26 +422,6 @@ ${small(`${fr ? 'Commande' : 'Order'}: <span style="font-family:monospace;">${sh
     reply_to: REPLY_TO,
     subject: fr ? 'Merci pour votre commande Cadomalo' : 'Thank you for your Cadomalo order',
     html: layout({preheader: fr ? 'Vos fichiers arrivent sous 24 h.' : 'Your files are on their way within 24 hours.', body, siteUrl: o.base, lang: o.lang}),
-  })
-}
-
-// Legacy Sanity digital products: PDF attached + link (unchanged behaviour).
-async function sendLegacyDigitalEmail({email, name, product, fileUrl, fileName, orderId}) {
-  const pdfResp = await fetch(fileUrl)
-  if (!pdfResp.ok) throw new Error(`Failed to fetch ${fileUrl}: ${pdfResp.status}`)
-  const pdfBase64 = Buffer.from(await pdfResp.arrayBuffer()).toString('base64')
-  const first = firstNameOf(name)
-  const body = `${h1('Your download is ready')}
-${p(`Hi${first ? ' ' + escapeHtml(first) : ''},`)}
-${p(`Thank you for your order! Your copy of <strong>${escapeHtml(product.title)}</strong> is attached as a PDF. You can also download it again with the button below.`)}
-${button(fileUrl, 'Download your PDF')}
-${small(`Order: <span style="font-family:monospace;">${shortId(orderId)}</span>`)}`
-  await sendEmail({
-    to: [email],
-    reply_to: REPLY_TO,
-    subject: `Your ${product.title} download is ready`,
-    html: layout({preheader: 'Your download is ready.', body}),
-    attachments: [{filename: fileName, content: pdfBase64}],
   })
 }
 
