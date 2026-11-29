@@ -1,10 +1,10 @@
 [
   {
     "id": "human-skeleton",
-    "img": "/images/products/bones/02.webp",
+    "img": "/images/blog/human-skeleton.webp",
     "imgAlt": {
-      "en": "Pages from the Human Body Wonders bones book",
-      "fr": "Pages du livre Merveilles du corps sur les os"
+      "en": "A child gasps at a glowing X-ray of their own waving hand",
+      "fr": "Un enfant s’émerveille devant la radio lumineuse de sa propre main"
     },
     "product": "bones",
     "products": [
@@ -387,10 +387,10 @@
   },
   {
     "id": "explain-digestion",
-    "img": "/images/products/stomach/02.webp",
+    "img": "/images/blog/explain-digestion.webp",
     "imgAlt": {
-      "en": "Pages from the Human Body Wonders stomach book",
-      "fr": "Pages du livre Merveilles du corps sur l’estomac"
+      "en": "A tiny explorer rides a water slide through a cartoon tummy",
+      "fr": "Un petit explorateur descend un toboggan à travers un ventre rigolo"
     },
     "product": "stomach",
     "products": [
@@ -729,10 +729,10 @@
   },
   {
     "id": "dental-hygiene",
-    "img": "/images/products/teeth/02.webp",
+    "img": "/images/blog/dental-hygiene.webp",
     "imgAlt": {
-      "en": "Pages from the Human Body Wonders teeth book",
-      "fr": "Pages du livre Merveilles du corps sur les dents"
+      "en": "A superhero toothbrush chases sugar-bug monsters off a smiling tooth",
+      "fr": "Une brosse à dents super-héros chasse les monstres du sucre d’une dent souriante"
     },
     "product": "teeth",
     "products": [
@@ -1027,10 +1027,10 @@
   },
   {
     "id": "indoor-party-games",
-    "img": "/images/products/party-kit/02.webp",
+    "img": "/images/blog/indoor-party-games.webp",
     "imgAlt": {
-      "en": "Printable pages from the Birthday Adventure Party Kit",
-      "fr": "Pages imprimables du kit de fête d’anniversaire aventure"
+      "en": "Kids in party hats freeze mid-dance in a living room on a rainy day",
+      "fr": "Des enfants en chapeaux de fête figés en pleine danse dans le salon un jour de pluie"
     },
     "product": "party-kit",
     "products": [
@@ -1395,10 +1395,10 @@
   },
   {
     "id": "escape-room-at-home",
-    "img": "/images/products/wonder-island/02.webp",
+    "img": "/images/blog/escape-room-at-home.webp",
     "imgAlt": {
-      "en": "Pages from the Wonder Island printable escape room",
-      "fr": "Pages de l’escape game à imprimer L’île aux merveilles"
+      "en": "Two young explorers find a glowing treasure map next to a locked chest",
+      "fr": "Deux jeunes explorateurs découvrent une carte au trésor près d’un coffre cadenassé"
     },
     "product": "wonder-island",
     "products": [
@@ -1733,10 +1733,10 @@
   },
   {
     "id": "body-activities",
-    "img": "/images/products/discovery-lab/02.webp",
+    "img": "/images/blog/body-activities.webp",
     "imgAlt": {
-      "en": "Pages from the My Amazing Body Discovery Lab printable science kit",
-      "fr": "Pages du kit scientifique Mon labo de découverte du corps"
+      "en": "A child listens to a parent’s heartbeat with a homemade paper-cup stethoscope",
+      "fr": "Un enfant écoute le cœur de son parent avec un stéthoscope fait maison"
     },
     "product": "discovery-lab",
     "products": [
@@ -2070,10 +2070,10 @@
   },
   {
     "id": "morning-routine",
-    "img": "/images/products/routine/02.webp",
+    "img": "/images/blog/morning-routine.webp",
     "imgAlt": {
-      "en": "Pages from the Morning & Bedtime Routine Busy Book",
-      "fr": "Pages du cahier routine du matin et du soir"
+      "en": "A proud child ticks off a picture routine chart while the alarm clock collapses",
+      "fr": "Un enfant fier coche son tableau de routine pendant que le réveil s’effondre"
     },
     "product": "routine",
     "products": [
@@ -2399,10 +2399,10 @@
   },
   {
     "id": "doctor-appointment",
-    "img": "/images/products/mh01/02.webp",
+    "img": "/images/blog/doctor-appointment.webp",
     "imgAlt": {
-      "en": "Pages from the Medical Heroes doctor picture book",
-      "fr": "Pages du livre Les héros de la santé sur le docteur"
+      "en": "A brave child in a cape checks a teddy bear’s heartbeat at the doctor’s office",
+      "fr": "Un enfant courageux en cape ausculte son ours en peluche chez le médecin"
     },
     "product": "mh01",
     "products": [
@@ -2751,10 +2751,10 @@
   },
   {
     "id": "talk-about-the-body",
-    "img": "img/hero-reading.png",
+    "img": "/images/blog/talk-about-the-body.webp",
     "imgAlt": {
-      "en": "A child reading a picture book about the human body",
-      "fr": "Un enfant lit un album sur le corps humain"
+      "en": "A toddler on a parent’s lap dreams of a smiling heart, lungs, brain and bones",
+      "fr": "Un tout-petit sur les genoux de son parent rêve d’un cœur, de poumons, d’un cerveau et d’os souriants"
     },
     "product": "bundle",
     "products": [
@@ -3032,10 +3032,10 @@
   },
   {
     "id": "multilingual-habits",
-    "img": "img/multilingual-book.png",
+    "img": "/images/blog/multilingual-habits.webp",
     "imgAlt": {
-      "en": "A picture book page printed in four languages",
-      "fr": "Une page d’album imprimée en quatre langues"
+      "en": "A family at breakfast surrounded by colourful speech bubbles",
+      "fr": "Une famille au petit-déjeuner entourée de bulles de parole colorées"
     },
     "product": "head",
     "products": [
@@ -3319,10 +3319,10 @@
   },
   {
     "id": "coloring-and-memory",
-    "img": "img/kids-lying.png",
+    "img": "/images/blog/coloring-and-memory.webp",
     "imgAlt": {
-      "en": "Two children lying on the floor reading and colouring",
-      "fr": "Deux enfants allongés par terre en train de lire et colorier"
+      "en": "A lion leaps out of the coloured half of a child’s colouring book",
+      "fr": "Un lion bondit hors de la moitié coloriée du cahier d’un enfant"
     },
     "product": "muscles",
     "products": [
@@ -3595,10 +3595,10 @@
   },
   {
     "id": "first-why-questions",
-    "img": "img/book-head.png",
+    "img": "/images/blog/first-why-questions.webp",
     "imgAlt": {
-      "en": "Cover of the Human Body Wonders book about the brain",
-      "fr": "Couverture du livre Merveilles du corps sur le cerveau"
+      "en": "A curious child studies a worm with a magnifying glass under a rainbow",
+      "fr": "Un enfant curieux observe un ver à la loupe sous un arc-en-ciel"
     },
     "product": "head",
     "products": [
