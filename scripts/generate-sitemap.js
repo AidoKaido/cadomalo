@@ -65,6 +65,7 @@ async function main() {
     'User-agent: *',
     'Allow: /',
     'Disallow: /api/',
+    'Disallow: /admin',
     'Disallow: /cart',
     'Disallow: /checkout',
     'Disallow: /order-confirmation',

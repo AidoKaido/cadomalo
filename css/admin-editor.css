@@ -1,0 +1,69 @@
+/* Cadomalo visual editor (admin/index.html). Uses the site tokens. */
+.ce, .ce * { box-sizing: border-box; }
+.ce { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--cream-deep); color: var(--ink-900);
+  font: 15px/1.45 var(--font-body); }
+.ce-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.ce-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 16px;
+  background: var(--white, #fff); border-bottom: 1px solid var(--ink-200); }
+.ce-logo { border-radius: 8px; }
+.ce-page select { min-width: 280px; max-width: 46vw; }
+.ce select, .ce input, .ce textarea { font: inherit; color: inherit; background: var(--white, #fff);
+  border: 1.5px solid var(--ink-200); border-radius: var(--radius-sm); padding: 7px 10px; }
+.ce select:focus-visible, .ce input:focus-visible, .ce textarea:focus-visible, .ce button:focus-visible {
+  outline: 3px solid var(--sky-500); outline-offset: 1px; }
+.ce-seg { display: inline-flex; border: 1.5px solid var(--ink-200); border-radius: var(--radius-pill); overflow: hidden; }
+.ce-seg button { font: 700 13px var(--font-body); border: 0; background: transparent; color: var(--ink-700); padding: 7px 14px; cursor: pointer; }
+.ce-seg button[aria-pressed="true"] { background: var(--blue-600, #2F5E8C); color: var(--cream); }
+.ce-status { flex: 1; min-width: 180px; margin: 0; font-size: 13px; color: var(--ink-500); }
+.ce-status.is-error { color: var(--coral-700); font-weight: 700; }
+.ce-status.is-ok { color: var(--sage-700, #3d7a5a); font-weight: 700; }
+.ce-btn { font: 700 14px var(--font-body); border-radius: var(--radius-pill); padding: 9px 18px; cursor: pointer; border: 1.5px solid transparent; }
+.ce-btn:disabled { opacity: .45; cursor: default; }
+.ce-btn-primary { background: var(--coral-500); color: var(--white, #fff); }
+.ce-btn-primary:not(:disabled):hover { background: var(--coral-600); }
+.ce-btn-quiet { background: transparent; color: var(--ink-700); border-color: var(--ink-200); }
+.ce-btn-sm { padding: 5px 12px; font-size: 13px; }
+
+.ce-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 380px; }
+.ce-stage { min-width: 0; padding: 12px; }
+.ce-stage iframe { width: 100%; height: 100%; border: 0; border-radius: var(--radius-md); background: var(--cream);
+  box-shadow: 0 2px 16px rgba(41,51,58,.12); }
+.ce-panel { display: flex; flex-direction: column; min-height: 0; background: var(--white, #fff); border-left: 1px solid var(--ink-200); }
+.ce-tabs { display: flex; border-bottom: 1px solid var(--ink-200); }
+.ce-tabs button { flex: 1; font: 700 13px var(--font-body); padding: 12px 6px; border: 0; background: none; color: var(--ink-500);
+  border-bottom: 3px solid transparent; cursor: pointer; }
+.ce-tabs button[aria-selected="true"] { color: var(--blue-600, #2F5E8C); border-bottom-color: var(--coral-500); }
+.ce-tabpanel { flex: 1; overflow: auto; padding: 12px 14px 20px; }
+.ce-field { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-700); }
+.ce-legend { margin: 0; padding: 8px 14px; border-top: 1px solid var(--ink-100); font-size: 12px; color: var(--ink-500); }
+.ce-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: middle; }
+.ce-dot-unsaved { background: var(--coral-500); }
+.ce-dot-staged { background: var(--sky-500); }
+.ce-empty { color: var(--ink-500); font-size: 14px; }
+
+.ce-row { padding: 10px 0; border-bottom: 1px solid var(--ink-100); }
+.ce-row-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.ce-row-label { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ink-500); overflow-wrap: anywhere; }
+.ce-row-label button { all: unset; cursor: pointer; text-decoration: underline dotted; }
+.ce-row textarea { width: 100%; resize: vertical; min-height: 38px; }
+.ce-row img { display: block; max-width: 100%; max-height: 140px; border-radius: var(--radius-sm); margin-bottom: 6px; background: var(--ink-100); }
+.ce-hint { margin: 4px 0 0; font-size: 12px; color: var(--ink-500); }
+.ce-row.is-unsaved textarea { border-color: var(--coral-300); }
+.ce-row.is-staged textarea { border-color: var(--sky-300); }
+
+.ce-dialog { border: 0; border-radius: var(--radius-lg); padding: 0; max-width: min(560px, 92vw); box-shadow: 0 12px 48px rgba(41,51,58,.3); }
+.ce-dialog::backdrop { background: var(--surface-overlay, rgba(41,51,58,.45)); }
+.ce-dialog-body { padding: 22px; display: grid; gap: 12px; }
+.ce-dialog h2 { margin: 0; font: 600 20px var(--font-display); color: var(--blue-600, #2F5E8C); }
+.ce-dialog p { margin: 0; }
+.ce-dialog label.ce-check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.ce-dialog .ce-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.ce-dialog img { max-width: 100%; max-height: 240px; border-radius: var(--radius-md); background: var(--ink-100); justify-self: center; }
+
+@media (max-width: 900px) {
+  .ce-main { grid-template-columns: 1fr; grid-template-rows: 1fr 40vh; }
+  .ce-panel { border-left: 0; border-top: 1px solid var(--ink-200); }
+}
+.ce-subhead { margin: 18px 0 2px; padding-top: 12px; border-top: 2px solid var(--ink-200); font: 700 12px var(--font-body);
+  text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); }
