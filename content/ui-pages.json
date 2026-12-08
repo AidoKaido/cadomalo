@@ -14,7 +14,7 @@
       "homePeekLeft": "/images/products/discovery-lab/01.webp",
       "homePeekRight": "/images/products/bundle/01.webp",
       "founder": "/assets/multilingual-book.png",
-      "menu": "/assets/kids-lying.png"
+      "menu": "/assets/kids-lying.webp"
     },
     "alt": {
       "kit": "The My Amazing Body Mini Discovery Kit: the cover and pages from the 5 senses mission",
@@ -82,16 +82,20 @@
         "benefits": [
           "All of Mission 1 — the 5 senses — with hands-on experiments and cut-outs",
           "A grown-up guide, the discovery passport and a certificate to celebrate",
-          "One short PDF (US Letter or A4), straight to your inbox"
+          "One short PDF (US Letter or A4): download it instantly, plus a copy by email"
         ],
         "langNote": "The kit is in English.",
         "langNoteFr": "Le kit est en anglais.",
         "pageAlt": "A page from the Mini Discovery Kit"
       },
       "thankYou": {
-        "seoTitle": "Your Mini Discovery Kit is on its way — Cadomalo",
-        "seoDescription": "Your free Mini Discovery Kit is on its way.",
-        "step": "Your Mini Discovery Kit is on its way — check your inbox in a few minutes.",
+        "seoTitle": "Your Mini Discovery Kit is ready — Cadomalo",
+        "seoDescription": "Your free Mini Discovery Kit is ready to download.",
+        "step": "Your Mini Discovery Kit is ready — download it below. We’ve also emailed you a copy.",
+        "dlH": "Download Mission 1 now",
+        "dlLetter": "US Letter PDF",
+        "dlA4": "A4 PDF",
+        "dlNote": "Not sure? US Letter for the US and Canada, A4 almost everywhere else.",
         "h1": "Unlock all 5 missions: a one-time offer, just for you",
         "lead": "Your free kit is Mission 1. Get the full **My Amazing Body Discovery Lab** — 38 pages, all 5 hands-on science missions — for a fraction of the shop price.",
         "imgAlt": "My Amazing Body Discovery Lab printable pages",
@@ -101,7 +105,7 @@
         "expired": "This offer has expired. The Discovery Lab is still available in the shop at {price}.",
         "expiredLink": "See it in the shop",
         "singles": "Or pick single books for {price} each",
-        "skip": "No thanks, I’ll just wait for my free kit"
+        "skip": "No thanks, take me to the homepage"
       },
       "mhOffer": {
         "seoTitle": "Add Medical Heroes — Cadomalo",
@@ -154,7 +158,7 @@
       "homePeekLeft": "/images/products/discovery-lab/01.webp",
       "homePeekRight": "/images/products/bundle/01.webp",
       "founder": "/assets/multilingual-book.png",
-      "menu": "/assets/kids-lying.png"
+      "menu": "/assets/kids-lying.webp"
     },
     "alt": {
       "kit": "Le mini kit découverte Mon corps incroyable : la couverture et des pages de la mission des 5 sens",

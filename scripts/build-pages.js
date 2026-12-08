@@ -16,7 +16,8 @@
  * approved review documents (content/reviews.json + Sanity, fetched at build
  * time); no invented ratings, counters or countdowns.
  */
-import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync} from 'node:fs'
+import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {join, dirname} from 'node:path'
 import {renderProductBody, amazonUrl, icon, avg} from './lib/pdp.js'
 import {renderBlogIndex, renderPostBody, postSeo, postJsonLd, postProducts, inline} from './lib/blog.js'
@@ -64,6 +65,15 @@ const pagesFor = (p) => (Array.isArray(PAGE_PREVIEWS[p.id]) ? PAGE_PREVIEWS[p.id
 
 /* ---------- media: only what exists on disk --------------------------- */
 const onDisk = (url) => !!url && existsSync(join(ROOT, String(url).replace(/^\//, '')))
+/* srcset for a big .webp when smaller copies <name>-640.webp / -960.webp exist
+   next to it (page speed: phones download the small one) */
+const srcsetAttr = (url, sizes) => {
+  if (!url || !/\.webp$/.test(url)) return ''
+  const set = [640, 960].map((w) => [url.replace(/\.webp$/, `-${w}.webp`), w]).filter(([u]) => onDisk(u))
+  if (!set.length) return ''
+  const full = webpSize(url)
+  return ` srcset="${set.map(([u, w]) => `${u} ${w}w`).join(', ')}${full ? `, ${url} ${full.w}w` : ''}" sizes="${sizes}"`
+}
 const listDir = (rel, re) => {
   const dir = join(ROOT, rel)
   return existsSync(dir) ? readdirSync(dir).filter((n) => re.test(n)).sort() : []
@@ -271,11 +281,43 @@ function renderHead({title, description, lang, pathEn, pathFr, ogImage, noindex,
   <meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_US'}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#FFF8ED">
-  <link rel="icon" href="/assets/logo-mark.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">`
+  ${CSS.fonts ? `<link rel="stylesheet" href="${CSS.fonts}">
+  ` : ''}<link rel="stylesheet" href="${CSS.href}">`
 }
+
+/* Page speed: css/style.css is a chain of @imports (style → tokens/_index →
+   fonts → Google Fonts…), which the browser fetches one after another before
+   it can draw anything. The build flattens it into one file, css/site.<hash>.css,
+   and links the Google Fonts stylesheet directly. css/style.css stays the
+   editable source (and is still used by /api/download's error page). */
+function bundleCss() {
+  const seen = new Set()
+  let fonts = ''
+  const inline = (file) => {
+    if (seen.has(file)) return ''
+    seen.add(file)
+    const dir = dirname(file)
+    return readFileSync(file, 'utf8').replace(/@import\s+url\(\s*["']?([^"')]+)["']?\s*\)\s*;/g, (m, url) => {
+      if (/^https?:/.test(url)) {
+        if (/fonts\.googleapis\.com/.test(url)) fonts = url
+        return ''
+      }
+      return `/* ${url} */
+` + inline(join(dir, url))
+    })
+  }
+  const css = inline(join(ROOT, 'css', 'style.css'))
+  const hash = createHash('sha256').update(css).digest('hex').slice(0, 10)
+  for (const old of readdirSync(join(ROOT, 'css')).filter((n) => /^site\.[0-9a-f]+\.css$/.test(n))) {
+    if (old !== `site.${hash}.css`) rmSync(join(ROOT, 'css', old))
+  }
+  writeFileSync(join(ROOT, 'css', `site.${hash}.css`), css)
+  return {href: `/css/site.${hash}.css`, fonts: fonts.replace(/&/g, '&amp;')}
+}
+const CSS = bundleCss()
 
 /* ---------- shared context --------------------------------------------- */
 function baseContext(lang, activePage, pathEn, pathFr) {
@@ -350,9 +392,9 @@ ${body}
   {{> footer }}
   {{> cookie-banner }}
   {{> cart-drawer }}
-  <script src="/js/pixels.js"></script>
-  <script src="/js/main.js"></script>
-  <script src="/js/cart.js"></script>
+  <script src="/js/pixels.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/cart.js" defer></script>
 </body>
 </html>
 `
@@ -442,7 +484,7 @@ const add = (path, html) => out.push({path, html})
    the home page; js/main.js initOptin() handles both (POST /api/lead) */
 function optinForm(lang, id = 'optin-email') {
   const H = UI[lang].home3
-  return `<form class="optin-form" data-optin-form novalidate data-msg-invalid="${esc(H.optinInvalid)}" data-msg-tick="${esc(H.optinTick)}" data-msg-sending="${esc(H.optinSending)}" data-msg-error="${esc(H.optinError)}">
+  return `<form class="optin-form" data-optin-form novalidate data-msg-invalid="${esc(H.optinInvalid)}" data-msg-tick="${esc(H.optinTick)}" data-msg-sending="${esc(H.optinSending)}" data-msg-error="${esc(H.optinError)}" data-msg-typo="${esc(H.optinTypo)}">
             <label for="${id}">${esc(H.optinLabel)}</label>
             <div class="optin-row">
               <input id="${id}" name="email" type="email" required autocomplete="email" placeholder="${esc(H.optinPh)}">
@@ -506,7 +548,7 @@ function buildHome(lang) {
   const kitImgSrc = onDisk(IM.homeHero) ? IM.homeHero : primaryImage(byId(MINI_KIT)) || primaryImage(lab)
   const kitDims = (kitImgSrc && webpSize(kitImgSrc)) || {w: 640, h: 640}
   Object.assign(ctx, {
-    heroMain: heroMainSrc ? `<img class="hero-main" src="${heroMainSrc}" alt="" width="${heroDims.w}" height="${heroDims.h}" fetchpriority="high">` : '',
+    heroMain: heroMainSrc ? `<img class="hero-main" src="${heroMainSrc}"${srcsetAttr(heroMainSrc, '(min-width: 900px) 560px, 92vw')} alt="" width="${heroDims.w}" height="${heroDims.h}" fetchpriority="high">` : '',
     heroPeeks: peek(IM.homePeekLeft, 'hero-peek-l') + peek(IM.homePeekRight, 'hero-peek-r'),
     optinUrl: `/${FUNNEL.optin}`,
     routinePrice: money(routine.price),
@@ -1143,7 +1185,7 @@ ${F.benefits.map((b) => `            <li><span class="benefit-check">${icon('che
           <p class="nl-note">${esc(F.langNote)} <span lang="fr">${esc(F.langNoteFr)}</span></p>
         </div>
         <div class="funnel-media">
-          ${mock ? `<img class="kit-mock" src="${mock}" alt="${esc(UI.en.alt.kit)}" width="${dims.w}" height="${dims.h}" fetchpriority="high">` : ''}
+          ${mock ? `<img class="kit-mock" src="${mock}"${srcsetAttr(mock, '(min-width: 900px) 560px, 92vw')} alt="${esc(UI.en.alt.kit)}" width="${dims.w}" height="${dims.h}" fetchpriority="high">` : ''}
           ${strip}
           ${vid ? videoTag(vid) : ''}
         </div>
@@ -1166,6 +1208,14 @@ function buildThankYouSample() {
   const body = `    <section class="section funnel-hero" data-offer-page data-expired-url="${productUrl(lab, 'en')}">
       <div class="wrap-narrow center">
         <p class="funnel-step">${icon('check', 18)} ${esc(F.step)}</p>
+        <div class="kit-download">
+          <h2 class="kit-download-h">${esc(F.dlH)}</h2>
+          <p class="kit-download-btns">
+            <a class="btn btn-secondary" href="/api/download?free=body-mini-kit" download>${esc(F.dlLetter)}</a>
+            <a class="btn btn-secondary" href="/api/download?free=body-mini-kit&amp;f=a4" download>${esc(F.dlA4)}</a>
+          </p>
+          <p class="nl-note">${esc(F.dlNote)}</p>
+        </div>
         <h1>${esc(F.h1)}</h1>
         <p class="lead" style="margin-inline:auto">${md(F.lead)}</p>
       </div>

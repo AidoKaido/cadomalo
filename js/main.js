@@ -739,6 +739,42 @@ document.addEventListener('DOMContentLoaded', () => {
   function initOptin() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-optin-form]'), initOptinForm);
   }
+  /* ad tags of this visit (first landing page), sent with the opt-in as the consent record's source */
+  var UTM_KEY = 'cadomalo_utm', UTM_FIELDS = ['utm_source', 'utm_campaign', 'utm_content'];
+  (function captureUtm() {
+    try {
+      var found = {}, any = false;
+      UTM_FIELDS.forEach(function (k) { var v = qs.get(k); if (v) { found[k] = v.slice(0, 100); any = true; } });
+      if (any) sessionStorage.setItem(UTM_KEY, JSON.stringify(found));
+    } catch (e) {}
+  })();
+  function readUtm() {
+    try { return JSON.parse(sessionStorage.getItem(UTM_KEY)) || {}; } catch (e) { return {}; }
+  }
+  /* common email-domain typos → the intended domain (single opt-in: typos = bounces) */
+  var DOMAIN_FIX = {
+    'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com',
+    'gamil.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmali.com': 'gmail.com', 'gmail.co': 'gmail.com',
+    'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.om': 'gmail.com', 'gmail.cmo': 'gmail.com', 'gmail.fr': 'gmail.com',
+    'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotnail.com': 'hotmail.com',
+    'hotmail.con': 'hotmail.com', 'hotmail.cm': 'hotmail.com', 'hotmail.co': 'hotmail.com',
+    'hotmail.frr': 'hotmail.fr', 'hotmial.fr': 'hotmail.fr',
+    'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahoo.cm': 'yahoo.com', 'yhaoo.com': 'yahoo.com',
+    'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'outlook.con': 'outlook.com', 'outllok.com': 'outlook.com',
+    'iclod.com': 'icloud.com', 'icoud.com': 'icloud.com', 'icloud.con': 'icloud.com', 'iclould.com': 'icloud.com',
+    'orage.fr': 'orange.fr', 'ornage.fr': 'orange.fr', 'wanadoo.fe': 'wanadoo.fr', 'live.con': 'live.com'
+  };
+  function suggestEmail(email) {
+    var at = email.lastIndexOf('@');
+    if (at < 1) return '';
+    var dom = email.slice(at + 1).toLowerCase(), fix = DOMAIN_FIX[dom];
+    if (!fix) {
+      /* not .cm / .om: those are real country domains (Cameroon, Oman) */
+      var m = dom.match(/^(.+)\.(con|cmo|comm)$/);
+      if (m) fix = m[1] + '.com';
+    }
+    return fix && fix !== dom ? email.slice(0, at + 1) + fix : '';
+  }
   function initOptinForm(form) {
     var status = $('[data-optin-status]', form);
     /* messages come from the form so the French home page speaks French */
@@ -749,15 +785,31 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!email || !form.email.checkValidity()) { setStatus(status, msg('invalid', 'Please enter a valid email address.')); form.email.focus(); return; }
       if (!form.consent.checked) { setStatus(status, msg('tick', 'Please tick the box so we can email you the free kit.')); return; }
       if (form.website && form.website.value) return;
+      /* likely typo: suggest once with a one-click fix; submitting again unchanged goes through */
+      var guess = suggestEmail(email);
+      if (guess && form.getAttribute('data-typo-shown') !== email) {
+        form.setAttribute('data-typo-shown', email);
+        if (status) {
+          status.textContent = msg('typo', 'Did you mean') + ' ';
+          var fixBtn = document.createElement('button');
+          fixBtn.type = 'button'; fixBtn.className = 'link-btn'; fixBtn.textContent = guess;
+          fixBtn.addEventListener('click', function () { form.email.value = guess; setStatus(status, ''); form.email.focus(); });
+          status.appendChild(fixBtn);
+          status.appendChild(document.createTextNode('?'));
+        }
+        return;
+      }
       var btn = form.querySelector('button[type="submit"]');
       btn.disabled = true; setStatus(status, msg('sending', 'Sending…'));
       /* same id for the browser Lead and the server (CAPI) Lead → deduped */
       var eventId = window.cadomaloEventId ? window.cadomaloEventId() : String(Date.now());
-      postJson('/api/lead', {email: email, consent: true, eventId: eventId, tracking: tracking()})
+      postJson('/api/lead', {email: email, consent: true, eventId: eventId, tracking: tracking(), utm: readUtm()})
         .then(function (d) {
+          if (!d || d.ok === false) throw new Error((d && d.error) || msg('error', 'Something went wrong. Please try again.'));
           var token = d.t || d.token || d.offerToken || '';
           if (token) saveOffer(token);
-          try { if (window.trackLead) window.trackLead({source: 'body-mini-kit', eventID: eventId}); } catch (e2) {}
+          /* a Lead only for a genuinely new contact (repeat sign-ups are not counted again) */
+          if (!d.existing) { try { if (window.trackLead) window.trackLead({source: 'body-mini-kit', eventID: eventId}); } catch (e2) {} }
           window.location.href = '/thank-you-sample' + (token ? '?t=' + encodeURIComponent(token) : '');
         })
         .catch(function (err) { btn.disabled = false; setStatus(status, err.message || msg('error', 'Something went wrong. Please try again.')); });

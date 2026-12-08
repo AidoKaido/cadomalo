@@ -52,6 +52,7 @@
 .contact-form textarea{min-height:140px;resize:vertical}
 .contact-form .btn{justify-self:start;margin-top:var(--space-3)}
 .form-status{font-size:var(--fs-body-sm);color:var(--ink-700);min-height:1.5em}
+.form-status .link-btn{background:none;border:0;padding:0;font:inherit;font-weight:var(--fw-semibold);color:var(--blue-600);text-decoration:underline;cursor:pointer}
 
 /* ---------- cart drawer + cart page ------------------------------------ */
 .drawer-scrim{position:fixed;inset:0;z-index:100;background:var(--surface-overlay)}

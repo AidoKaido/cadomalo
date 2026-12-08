@@ -16,10 +16,11 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#FFF8ED">
-  <link rel="icon" href="/assets/logo-mark.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&amp;family=Nunito+Sans:ital,opsz,wght@0,6..12,300..900;1,6..12,400..700&amp;display=swap">
+  <link rel="stylesheet" href="/css/site.c5e25742be.css">
 </head>
 <body class="funnel-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,7 +42,7 @@
     </button>
 
     <a class="logo" href="/" aria-label="Cadomalo">
-      <img src="/assets/logo-horizontal.png" alt="Cadomalo" width="200" height="34">
+      <img src="/assets/logo-horizontal.webp" alt="Cadomalo" width="200" height="34">
     </a>
 
     <nav class="site-nav" aria-label="Primary">
@@ -65,7 +66,7 @@
 
 <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Primary" hidden>
   <div class="mobile-menu-head">
-    <img src="/assets/logo-horizontal.png" alt="Cadomalo" width="165" height="28">
+    <img src="/assets/logo-horizontal.webp" alt="Cadomalo" width="165" height="28">
     <button type="button" class="icon-btn" id="menu-close" aria-label="Close menu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
@@ -89,7 +90,7 @@
     <strong>10% off your first order · CURIOUS10</strong>
   </div>
 
-  <img class="mobile-menu-art" src="/assets/kids-lying.png" alt="" width="320" height="213" loading="lazy">
+  <img class="mobile-menu-art" src="/assets/kids-lying.webp" alt="" width="320" height="213" loading="lazy">
 </div>
 
   <main id="main">
@@ -102,9 +103,9 @@
           <ul class="benefit-list">
             <li><span class="benefit-check"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>All of Mission 1 — the 5 senses — with hands-on experiments and cut-outs</span></li>
             <li><span class="benefit-check"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>A grown-up guide, the discovery passport and a certificate to celebrate</span></li>
-            <li><span class="benefit-check"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>One short PDF (US Letter or A4), straight to your inbox</span></li>
+            <li><span class="benefit-check"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>One short PDF (US Letter or A4): download it instantly, plus a copy by email</span></li>
           </ul>
-          <form class="optin-form" data-optin-form novalidate data-msg-invalid="Please enter a valid email address." data-msg-tick="Please tick the box so we can email you the free kit." data-msg-sending="Sending…" data-msg-error="Something went wrong. Please try again.">
+          <form class="optin-form" data-optin-form novalidate data-msg-invalid="Please enter a valid email address." data-msg-tick="Please tick the box so we can email you the free kit." data-msg-sending="Sending…" data-msg-error="Something went wrong. Please try again." data-msg-typo="Did you mean">
             <label for="optin-email">Your email</label>
             <div class="optin-row">
               <input id="optin-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
@@ -120,7 +121,7 @@
           <p class="nl-note">The kit is in English. <span lang="fr">Le kit est en anglais.</span></p>
         </div>
         <div class="funnel-media">
-          <img class="kit-mock" src="/images/home/hero-mini-kit.webp" alt="The My Amazing Body Mini Discovery Kit: the cover and pages from the 5 senses mission" width="1400" height="1040" fetchpriority="high">
+          <img class="kit-mock" src="/images/home/hero-mini-kit.webp" srcset="/images/home/hero-mini-kit-640.webp 640w, /images/home/hero-mini-kit-960.webp 960w, /images/home/hero-mini-kit.webp 1400w" sizes="(min-width: 900px) 560px, 92vw" alt="The My Amazing Body Mini Discovery Kit: the cover and pages from the 5 senses mission" width="1400" height="1040" fetchpriority="high">
           <div class="kit-pages"><img src="/images/products/body-mini-kit/p01.webp" alt="“What Are My Senses?”: Pico at a picnic; kids match 5 things to the nose, eyes, skin, ears and tongue" width="1546" height="2000" loading="lazy"><img src="/images/products/body-mini-kit/p02.webp" alt="“Mystery Sound Detective”: eyes closed, kids guess 6 everyday sounds a grown-up makes" width="1546" height="2000" loading="lazy"><img src="/images/products/body-mini-kit/p03.webp" alt="“Texture Detective”: kids feel 6 safe objects and sort them into soft, rough, smooth and bumpy" width="1546" height="2000" loading="lazy"></div>
           <video class="funnel-video" src="/videos/discovery-lab-1.mp4" poster="/videos/discovery-lab-1.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Product demo video"></video>
         </div>
@@ -131,7 +132,7 @@
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="/assets/logo-wide.png" alt="Cadomalo" width="220" height="32" loading="lazy">
+        <img src="/assets/logo-wide.webp" alt="Cadomalo" width="220" height="32" loading="lazy">
         <p>A children’s learning house creating multilingual books and playful resources — from first breath to big discoveries.</p>
       </div>
 
@@ -220,7 +221,7 @@
 
   <!-- empty state -->
   <div class="cart-drawer-empty" data-drawer-empty>
-    <img class="cart-empty-art" src="/assets/kids-lying.png" alt="" width="320" height="213" loading="lazy">
+    <img class="cart-empty-art" src="/assets/kids-lying.webp" alt="" width="320" height="213" loading="lazy">
     <h3>Your basket is empty</h3>
     <p>Start with a book about the part of the body your child is most curious about.</p>
     <a class="btn btn-primary" href="/collections">Explore our books <span aria-hidden="true">&rarr;</span></a>
@@ -255,7 +256,7 @@
     </style>
 
     <div class="cart-trust-card">
-      <img src="/assets/logo-mark.png" alt="" width="52" height="52" loading="lazy">
+      <img src="/assets/logo-mark.webp" alt="" width="52" height="52" loading="lazy">
       <div>
         <strong>Made with care by a midwife</strong>
         <span>Every book is checked for accuracy and gentleness. If anything isn’t right, we fix it or refund you within 30 days.</span>
@@ -292,8 +293,8 @@
 
 <div class="toast" data-toast hidden role="status"></div>
 
-  <script src="/js/pixels.js"></script>
-  <script src="/js/main.js"></script>
-  <script src="/js/cart.js"></script>
+  <script src="/js/pixels.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/cart.js" defer></script>
 </body>
 </html>

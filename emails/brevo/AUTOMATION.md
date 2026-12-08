@@ -10,7 +10,9 @@ Two automations: the **lead sequence** (7 emails after someone asks for the free
 2. On your computer, in the website folder, with the key available as an environment variable, run:
    `node scripts/brevo-setup.js`
    It creates the lists **Mini Discovery Kit**, **Customers**, **Newsletter**, the contact attributes
-   **OFFER_TOKEN, OFFER_EXP, FUNNEL_EXP, PURCHASED, MAGNET**, and uploads the 12 email templates.
+   **OFFER_TOKEN, OFFER_EXP, FUNNEL_EXP, PURCHASED, MAGNET** plus the consent record **OPTIN_SOURCE, OPTIN_DATE,
+   OPTIN_IP, OPTIN_COUNTRY, CONSENT_TEXT, UTM_SOURCE, UTM_CAMPAIGN, UTM_CONTENT**, and uploads the 12 email templates.
+   `--attributes-only` creates just the missing attributes (no lists, no templates).
    The funnel list used to be called **Routine sample**: the script renames it in place (same id, so
    `BREVO_LIST_ROUTINE` and the automation do not change). Templates are updated by their id (18–29,
    listed in `templates.json` as `brevoId`), so renaming a template never breaks the automation.
@@ -27,7 +29,8 @@ Two automations: the **lead sequence** (7 emails after someone asks for the free
 1. Brevo → **Automations** → **Create an automation** → **Create from scratch** (custom workflow).
 2. Name it `Lead — Mini Discovery Kit` (an existing `Lead — Routine sample` automation keeps working as is; renaming it is optional).
 3. **Entry point / trigger:** *Contact added to a list* → choose **Mini Discovery Kit**.
-   (With double opt-in, contacts are only added after they click the confirmation email — that is what we want.)
+   (Single opt-in since December 2026: the website adds people to this list the moment they sign up, so email 1
+   — with the download link — goes out right away. The DOI template #18 is no longer used.)
 4. **Exit condition** (Settings of the workflow → *Exit criteria* / *Stop the workflow when*):
    *Contact attribute* **PURCHASED** *is not empty*. This stops the sales emails as soon as someone buys.
    (Buyers are also added to the Customers list, which starts Automation 2.)
@@ -93,8 +96,9 @@ labelled as such on the site if you ever show the incentive publicly.)
 ## Testing
 
 1. Open `/free-mini-discovery-kit` on staging (the old `/free-routine-sample` 301s there), sign up with your own address.
-2. Click the confirmation email → you land on `/thank-you-sample`.
-3. In Brevo → Contacts, your contact is on **Mini Discovery Kit** with `OFFER_TOKEN` and `MAGNET=body-mini-kit` filled.
+2. You land on `/thank-you-sample` straight away; its download buttons give the US Letter and A4 PDFs.
+3. In Brevo → Contacts, your contact is on **Mini Discovery Kit** with `OFFER_TOKEN`, `MAGNET=body-mini-kit` and the
+   consent record (`OPTIN_SOURCE`, `OPTIN_DATE`, `OPTIN_IP`, `OPTIN_COUNTRY`, `CONSENT_TEXT`, `UTM_*`) filled.
 4. Email 1 arrives; its download button opens the free Mini Kit PDF (`/api/download?free=body-mini-kit`, A4 with `&f=a4`).
    Old emails' `/api/download?free=routine-sample` links still work.
 5. Make a Stripe test purchase with the same address → you move to **Customers**, `PURCHASED` is filled and

@@ -45,7 +45,8 @@ export async function getContact(email) {
 }
 
 // Double opt-in: Brevo emails a confirmation link; the contact is only added
-// to `listIdValue` once they click it (GDPR-friendly).
+// to `list` once they click it. Used by the newsletter form only — the free-kit
+// opt-in (api/lead.js) is single opt-in with a stored consent record.
 export async function doubleOptIn({email, list, attributes, redirectionUrl}) {
   const templateId = parseInt(process.env.BREVO_DOI_TEMPLATE_ID || '', 10)
   if (!templateId) {
