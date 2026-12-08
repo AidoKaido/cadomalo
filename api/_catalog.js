@@ -1,13 +1,11 @@
 // Shared catalogue lookup for the checkout, funnel, download and webhook
 // functions. (Underscore prefix: Vercel does not expose this file.)
 //
-// Sources, merged (site wins on a slug clash):
+// Sources:
 //   - content/catalog.json  — the source of truth for the site's products
 //     (prices, funnelPrice, files, includes, hidden, fulfillment).
 //   - data/catalog-client.json — the slim copy build-pages.js writes; used
 //     only if content/catalog.json cannot be read.
-//   - data/products.json — the older Sanity/Printify catalogue, kept so
-//     in-flight orders and the legacy digital-delivery pipeline resolve.
 //
 // Prices are decided here, never by the browser:
 //   - storePrice(p)  → p.price (one price per product; old cart lines that
@@ -120,17 +118,8 @@ export async function loadCatalog() {
     if (Array.isArray(client)) site = client.filter((p) => p && p.id).map(normalizeSite)
     else console.error('[catalog] no site catalogue found')
   }
-  let legacy = []
-  if (!process.env.CATALOG_FILE) {
-    const l = await readFirst([
-      new URL('../data/products.json', import.meta.url),
-      join(process.cwd(), 'data', 'products.json'),
-    ])
-    legacy = (l && l.products) || []
-  }
-  if (!site.length && !legacy.length) throw new Error('Catalogue unavailable')
-  const taken = new Set(site.map((p) => p.slug))
-  cache = [...site, ...legacy.filter((p) => !taken.has(p.slug))]
+  if (!site.length) throw new Error('Catalogue unavailable')
+  cache = site
   cacheAt = Date.now()
   return cache
 }
@@ -154,11 +143,8 @@ export const siteProducts = (catalog) => catalog.filter((p) => p.source === 'sit
 // Can this product be bought through the normal store checkout?
 export function isPurchasable(p) {
   if (!p) return false
-  if (p.source === 'site') {
-    if (p.hidden || FREE_IDS.has(p.id)) return false
-    return typeof p.price === 'number' && p.price > 0
-  }
-  return true // legacy products keep their old behaviour
+  if (p.source !== 'site' || p.hidden || FREE_IDS.has(p.id)) return false
+  return typeof p.price === 'number' && p.price > 0
 }
 
 export const storePrice = (p) => (p && typeof p.price === 'number' ? p.price : null)

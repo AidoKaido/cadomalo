@@ -12,30 +12,10 @@
 // value, currency, content_ids, contents, num_items}, upsell: {event_id:
 // pi_…, …} | null}. Tracking metadata (ip/ua/fbp/fbc) is never returned.
 
-import {readFile} from 'node:fs/promises'
-import {join} from 'node:path'
 import {loadCatalog, FREE_IDS} from './_catalog.js'
 import {getStripe, productsFromSession, productsFromPaymentIntent, buildDownloads} from './_stripe.js'
 import {safeBaseUrl, requestBaseUrl} from './_util.js'
 import {contentsFor, purchaseData, publicMetadata} from './_meta.js'
-
-async function loadDigitalDelivery(slug) {
-  if (!slug) return null
-  try {
-    const raw = await readFile(join(process.cwd(), 'data', 'products.json'), 'utf8')
-    const data = JSON.parse(raw)
-    const p = data.products.find((x) => x.slug === slug)
-    if (!p || p.productType !== 'digital') return null
-    if (!p.digitalFile?.url) return null
-    return {
-      url: p.digitalFile.url,
-      filename: p.digitalFile.originalFilename || `${slug}.pdf`,
-      productTitle: p.title,
-    }
-  } catch {
-    return null
-  }
-}
 
 const customerId = (x) => (typeof x?.customer === 'string' ? x.customer : x?.customer?.id || null)
 
@@ -57,7 +37,6 @@ export default async function handler(req, res) {
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId, {expand: ['line_items']})
     const paid = session.payment_status === 'paid'
-    const digitalDelivery = paid ? await loadDigitalDelivery(session.metadata?.product_slug) : null
 
     let downloads = []
     let manual = []
@@ -141,7 +120,6 @@ export default async function handler(req, res) {
       products: products.map((p) => p.id || p.slug),
       funnel: session.metadata?.funnel === '1',
       metadata: publicMetadata(session.metadata),
-      digital_delivery: digitalDelivery,
       downloads,
       manual_fulfillment: manual,
       pixel,

@@ -16,10 +16,11 @@
  * approved review documents (content/reviews.json + Sanity, fetched at build
  * time); no invented ratings, counters or countdowns.
  */
-import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync} from 'node:fs'
+import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {join, dirname} from 'node:path'
 import {renderProductBody, amazonUrl, icon, avg} from './lib/pdp.js'
-import {renderBlogIndex, renderPostBody, postSeo, postJsonLd, postProducts} from './lib/blog.js'
+import {renderBlogIndex, renderPostBody, postSeo, postJsonLd, postProducts, inline} from './lib/blog.js'
 
 const ROOT = process.cwd()
 const TPL = join(ROOT, 'templates')
@@ -41,7 +42,11 @@ const deepMerge = (base, extra) => {
 
 const uiBase = readJson('ui.json')
 const uiExtra = readJson('ui-extra.json')
-const UI = Object.fromEntries(LANGS.map((l) => [l, deepMerge(uiBase[l], uiExtra[l])]))
+const uiPages = readJson('ui-pages.json')
+const UI = Object.fromEntries(LANGS.map((l) => [l, deepMerge(deepMerge(uiBase[l], uiExtra[l]), uiPages[l])]))
+/* "{name}" placeholders in editable copy (prices, titles) */
+const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m))
+const md = (s) => inline(s, esc)
 const CATALOG = readJson('catalog.json')
 const SHOP = CATALOG.filter((p) => !p.hidden)
 const byId = (id) => CATALOG.find((p) => p.id === id)
@@ -51,7 +56,6 @@ const CATEGORIES = readJson('categories.json')
 const ULTIMATE = 'ultimate-human-body'
 /* the free lead magnet: a Mission 1 sample of the Discovery Lab */
 const MINI_KIT = 'body-mini-kit'
-const HERO_KIT_IMG = '/images/home/hero-mini-kit.webp'
 /* real inside pages: {"<id>": [{src, w, h, alt: {en, fr}}]} — optional, partial is fine */
 const PAGE_PREVIEWS = (() => {
   try { return readJson('page-previews.json') } catch { return {} }
@@ -61,6 +65,15 @@ const pagesFor = (p) => (Array.isArray(PAGE_PREVIEWS[p.id]) ? PAGE_PREVIEWS[p.id
 
 /* ---------- media: only what exists on disk --------------------------- */
 const onDisk = (url) => !!url && existsSync(join(ROOT, String(url).replace(/^\//, '')))
+/* srcset for a big .webp when smaller copies <name>-640.webp / -960.webp exist
+   next to it (page speed: phones download the small one) */
+const srcsetAttr = (url, sizes) => {
+  if (!url || !/\.webp$/.test(url)) return ''
+  const set = [640, 960].map((w) => [url.replace(/\.webp$/, `-${w}.webp`), w]).filter(([u]) => onDisk(u))
+  if (!set.length) return ''
+  const full = webpSize(url)
+  return ` srcset="${set.map(([u, w]) => `${u} ${w}w`).join(', ')}${full ? `, ${url} ${full.w}w` : ''}" sizes="${sizes}"`
+}
 const listDir = (rel, re) => {
   const dir = join(ROOT, rel)
   return existsSync(dir) ? readdirSync(dir).filter((n) => re.test(n)).sort() : []
@@ -185,8 +198,9 @@ const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-const productSlug = (p, lang) => slugify(p.title[lang])
-const postSlug = (post, lang) => slugify(post.title[lang])
+/* explicit slugs keep URLs (and the checkout's slug lookup) stable when a title is edited */
+const productSlug = (p, lang) => (p.slug && p.slug[lang]) || slugify(p.title[lang])
+const postSlug = (post, lang) => (post.slug && post.slug[lang]) || slugify(post.title[lang])
 const productPath = (p, lang) =>
   lang === 'fr' ? `fr/produits/${productSlug(p, 'fr')}` : `products/${productSlug(p, 'en')}`
 const postPath = (post, lang) =>
@@ -267,11 +281,43 @@ function renderHead({title, description, lang, pathEn, pathFr, ogImage, noindex,
   <meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'en_US'}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#FFF8ED">
-  <link rel="icon" href="/assets/logo-mark.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">`
+  ${CSS.fonts ? `<link rel="stylesheet" href="${CSS.fonts}">
+  ` : ''}<link rel="stylesheet" href="${CSS.href}">`
 }
+
+/* Page speed: css/style.css is a chain of @imports (style → tokens/_index →
+   fonts → Google Fonts…), which the browser fetches one after another before
+   it can draw anything. The build flattens it into one file, css/site.<hash>.css,
+   and links the Google Fonts stylesheet directly. css/style.css stays the
+   editable source (and is still used by /api/download's error page). */
+function bundleCss() {
+  const seen = new Set()
+  let fonts = ''
+  const inline = (file) => {
+    if (seen.has(file)) return ''
+    seen.add(file)
+    const dir = dirname(file)
+    return readFileSync(file, 'utf8').replace(/@import\s+url\(\s*["']?([^"')]+)["']?\s*\)\s*;/g, (m, url) => {
+      if (/^https?:/.test(url)) {
+        if (/fonts\.googleapis\.com/.test(url)) fonts = url
+        return ''
+      }
+      return `/* ${url} */
+` + inline(join(dir, url))
+    })
+  }
+  const css = inline(join(ROOT, 'css', 'style.css'))
+  const hash = createHash('sha256').update(css).digest('hex').slice(0, 10)
+  for (const old of readdirSync(join(ROOT, 'css')).filter((n) => /^site\.[0-9a-f]+\.css$/.test(n))) {
+    if (old !== `site.${hash}.css`) rmSync(join(ROOT, 'css', old))
+  }
+  writeFileSync(join(ROOT, 'css', `site.${hash}.css`), css)
+  return {href: `/css/site.${hash}.css`, fonts: fonts.replace(/&/g, '&amp;')}
+}
+const CSS = bundleCss()
 
 /* ---------- shared context --------------------------------------------- */
 function baseContext(lang, activePage, pathEn, pathFr) {
@@ -346,9 +392,9 @@ ${body}
   {{> footer }}
   {{> cookie-banner }}
   {{> cart-drawer }}
-  <script src="/js/pixels.js"></script>
-  <script src="/js/main.js"></script>
-  <script src="/js/cart.js"></script>
+  <script src="/js/pixels.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/cart.js" defer></script>
 </body>
 </html>
 `
@@ -357,9 +403,7 @@ ${body}
 
 /* ---------- product helpers -------------------------------------------- */
 const money = (n) => `$${Number(n).toFixed(2)}`
-const coverAlt = (p, lang) => (p.category === 'bundle'
-  ? (lang === 'fr' ? `Couvertures : ${p.title.fr}` : `Covers: ${p.title.en}`)
-  : (lang === 'fr' ? `Couverture de ${p.title.fr}` : `Cover of ${p.title.en}`))
+const coverAlt = (p, lang) => fill(UI[lang].alt[p.category === 'bundle' ? 'coversOf' : 'coverOf'], {title: p.title[lang]})
 const badgeClass = (tone) =>
   tone === 'solid' ? 'badge badge-solid' : tone === 'sky' ? 'badge badge-sky' : 'badge badge-soft'
 const stars = (r) => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r))
@@ -440,7 +484,7 @@ const add = (path, html) => out.push({path, html})
    the home page; js/main.js initOptin() handles both (POST /api/lead) */
 function optinForm(lang, id = 'optin-email') {
   const H = UI[lang].home3
-  return `<form class="optin-form" data-optin-form novalidate data-msg-invalid="${esc(H.optinInvalid)}" data-msg-tick="${esc(H.optinTick)}" data-msg-sending="${esc(H.optinSending)}" data-msg-error="${esc(H.optinError)}">
+  return `<form class="optin-form" data-optin-form novalidate data-msg-invalid="${esc(H.optinInvalid)}" data-msg-tick="${esc(H.optinTick)}" data-msg-sending="${esc(H.optinSending)}" data-msg-error="${esc(H.optinError)}" data-msg-typo="${esc(H.optinTypo)}">
             <label for="${id}">${esc(H.optinLabel)}</label>
             <div class="optin-row">
               <input id="${id}" name="email" type="email" required autocomplete="email" placeholder="${esc(H.optinPh)}">
@@ -497,17 +541,18 @@ function buildHome(lang) {
   /* hero stage: the Mini Kit mockup on top of two peeking product cards;
      every image only if it is on disk */
   const lab = byId('discovery-lab')
-  const heroMainSrc = onDisk(HERO_KIT_IMG) ? HERO_KIT_IMG : primaryImage(lab)
+  const IM = t.images
+  const heroMainSrc = onDisk(IM.homeHero) ? IM.homeHero : primaryImage(lab)
   const heroDims = (heroMainSrc && webpSize(heroMainSrc)) || {w: 700, h: 700}
   const peek = (src, cls) => (onDisk(src) ? `<img class="hero-peek ${cls}" src="${src}" alt="" width="300" height="300" loading="lazy">` : '')
-  const kitImgSrc = onDisk(HERO_KIT_IMG) ? HERO_KIT_IMG : primaryImage(byId(MINI_KIT)) || primaryImage(lab)
+  const kitImgSrc = onDisk(IM.homeHero) ? IM.homeHero : primaryImage(byId(MINI_KIT)) || primaryImage(lab)
   const kitDims = (kitImgSrc && webpSize(kitImgSrc)) || {w: 640, h: 640}
   Object.assign(ctx, {
-    heroMain: heroMainSrc ? `<img class="hero-main" src="${heroMainSrc}" alt="" width="${heroDims.w}" height="${heroDims.h}" fetchpriority="high">` : '',
-    heroPeeks: peek('/images/products/discovery-lab/01.webp', 'hero-peek-l') + peek('/images/products/bundle/01.webp', 'hero-peek-r'),
+    heroMain: heroMainSrc ? `<img class="hero-main" src="${heroMainSrc}"${srcsetAttr(heroMainSrc, '(min-width: 900px) 560px, 92vw')} alt="" width="${heroDims.w}" height="${heroDims.h}" fetchpriority="high">` : '',
+    heroPeeks: peek(IM.homePeekLeft, 'hero-peek-l') + peek(IM.homePeekRight, 'hero-peek-r'),
     optinUrl: `/${FUNNEL.optin}`,
     routinePrice: money(routine.price),
-    kitMedia: kitImgSrc ? `<div class="kit-media"><a href="/${FUNNEL.optin}" tabindex="-1"><img src="${kitImgSrc}" alt="${esc(lang === 'fr' ? 'Le mini kit découverte Mon corps incroyable : la couverture et des pages de la mission des 5 sens' : 'The My Amazing Body Mini Discovery Kit: the cover and pages from the 5 senses mission')}" width="${kitDims.w}" height="${kitDims.h}" loading="lazy"></a></div>` : '',
+    kitMedia: kitImgSrc ? `<div class="kit-media"><a href="/${FUNNEL.optin}" tabindex="-1"><img src="${kitImgSrc}" alt="${esc(t.alt.kit)}" width="${kitDims.w}" height="${kitDims.h}" loading="lazy"></a></div>` : '',
     kitNote: H.kitNote ? `<p class="kit-note">${esc(H.kitNote)}</p>` : '',
     trustStrip: H.trust.map((x) => `<li>${icon('check', 16)}<span>${esc(x)}</span></li>`).join(''),
     catTiles: CATEGORIES.map((c) => {
@@ -527,7 +572,8 @@ function buildHome(lang) {
             <p class="age-links">${a.links.map((id) => `<a href="${catUrl(id, lang)}">${esc(catLabel(id))}</a>`).join('')}</p>
           </div>`).join('\n          '),
     reviewsBlock: reviewsSection(lang, t),
-    founderAlt: lang === 'fr' ? 'Illustration : un livre ouvert entouré des drapeaux anglais, français, allemand et espagnol' : 'Illustration: an open book with the English, French, German and Spanish flags',
+    founderAlt: t.alt.founder,
+    founderImg: IM.founder,
     blogCards: latestPosts(3).map((post) => postCard(post, lang, t)).join('\n          '),
     faqItems: faqHtml(H.faq),
   })
@@ -588,7 +634,7 @@ function buildShop(lang) {
     </section>`
   add(ROUTES.shop[lang], shell({
     lang, activePage: 'shop', pathEn: ROUTES.shop.en, pathFr: ROUTES.shop.fr,
-    title: pageTitle(lang === 'fr' ? 'Livres et activités à imprimer pour enfants' : 'Shop Kids’ Books & Printable Activities'),
+    title: pageTitle(t.meta.shopTitle),
     description: t.shop.p, body,
     jsonLd: crumbsLd([[t.product.home, urlFor('home', lang)], [t.shop.title, urlFor('shop', lang)]]),
   }))
@@ -742,7 +788,7 @@ function buildCollections(lang) {
   const og = primaryImage(byId('bundle'))
   add(ROUTES.collections[lang], shell({
     lang, activePage: 'collections', pathEn: ROUTES.collections.en, pathFr: ROUTES.collections.fr,
-    title: pageTitle(lang === 'fr' ? 'Collections de livres pour enfants en 4 langues' : 'Picture Book Collections for Kids in 4 Languages'), description: t.cols.p, body, ogImage: og || undefined,
+    title: pageTitle(t.meta.collectionsTitle), description: t.cols.p, body, ogImage: og || undefined,
   }))
 }
 
@@ -762,7 +808,7 @@ function buildSale(lang) {
     </section>`
   add(ROUTES.sale[lang], shell({
     lang, activePage: 'sale', pathEn: ROUTES.sale.en, pathFr: ROUTES.sale.fr,
-    title: pageTitle(lang === 'fr' ? 'Coffrets de livres pour enfants à prix réduit' : 'Kids’ Book Bundles & Collection Savings'), description: t.sale.p, body,
+    title: pageTitle(t.meta.saleTitle), description: t.sale.p, body,
   }))
 }
 
@@ -814,7 +860,7 @@ function buildAbout(lang) {
     </section>`
   add(ROUTES.about[lang], shell({
     lang, activePage: 'about', pathEn: ROUTES.about.en, pathFr: ROUTES.about.fr,
-    title: pageTitle(lang === 'fr' ? 'À propos — livres créés par une sage-femme' : 'About Cadomalo — Books Created by a Midwife'),
+    title: pageTitle(t.meta.aboutTitle),
     description: A.intro, body,
   }))
 }
@@ -841,7 +887,7 @@ function buildBlogIndex(lang) {
   })
   add(ROUTES.blog[lang], shell({
     lang, activePage: 'blog', pathEn: ROUTES.blog.en, pathFr: ROUTES.blog.fr,
-    title: pageTitle(lang === 'fr' ? 'Blog : idées pour enfants curieux' : 'Blog: Ideas for Curious Kids and Their Parents'), description: t.blog.p, body,
+    title: pageTitle(t.meta.blogTitle), description: t.blog.p, body,
     ogImage: assetUrl(POSTS[0].img),
   }))
 }
@@ -910,7 +956,7 @@ function buildProduct(p, lang) {
   const reviews = reviewsFor(p)
   const cat = categoryOf(p)
   const pages = pagesFor(p).map((x) => ({src: x.src, w: x.w || 1600, h: x.h || 1600,
-    alt: (x.alt && (x.alt[lang] || x.alt.en)) || `${lang === 'fr' ? 'Page intérieure' : 'Inside page'} — ${p.title[lang]}`}))
+    alt: (x.alt && (x.alt[lang] || x.alt.en)) || fill(t.alt.insidePage, {title: p.title[lang]})}))
   const body = renderProductBody(p, lang, t, {
     esc, money, stars, badgeClass, urlFor, productUrl, media, reviews, pages,
     complete: completeFor(p, lang, t),
@@ -1005,12 +1051,7 @@ function buildCart(lang) {
 
 function buildContact(lang) {
   const t = UI[lang]
-  const L = {
-    en: {name: 'Your name', email: 'Your email', msg: 'Message', send: 'Send message',
-         ok: 'Thank you — we reply within 2 working days.', err: 'Something went wrong. Please email support@cadomalo.com.'},
-    fr: {name: 'Votre nom', email: 'Votre e-mail', msg: 'Message', send: 'Envoyer le message',
-         ok: 'Merci — nous répondons sous 2 jours ouvrés.', err: 'Une erreur est survenue. Écrivez-nous à support@cadomalo.com.'},
-  }[lang]
+  const L = t.contactForm
   const body = `    <section class="section">
       <div class="wrap-narrow">
         <h1>${esc(t.footer.contact)}</h1>
@@ -1030,7 +1071,7 @@ function buildContact(lang) {
     </section>`
   add(ROUTES.contact[lang], shell({
     lang, activePage: 'contact', pathEn: ROUTES.contact.en, pathFr: ROUTES.contact.fr,
-    title: pageTitle(t.footer.contact), description: lang === 'fr' ? 'Une question sur une commande ou un produit Cadomalo ? Écrivez-nous, nous répondons sous 2 jours ouvrés.' : 'Questions about an order or a Cadomalo product? Write to us — we reply within 2 working days.', body,
+    title: pageTitle(t.footer.contact), description: t.meta.contactDescription, body,
   }))
 }
 
@@ -1039,7 +1080,7 @@ function buildContact(lang) {
 const priceStack = (store, offer, lang = 'en') => {
   const save = store - offer
   const pct = Math.round((save / store) * 100)
-  const label = lang === 'fr' ? 'Vous économisez' : 'You save'
+  const label = esc(UI[lang].priceSave)
   return `<div class="offer-price">
           <s class="offer-was">${money(store)}</s>
           <span class="offer-now">${money(offer)}</span>
@@ -1052,48 +1093,9 @@ const priceStack = (store, offer, lang = 'en') => {
    (`downloads: [{label, url}]`) and the next-best-offer card. */
 function buildThanks(lang) {
   const t = UI[lang]
-  const L = {
-    en: {
-      title: 'Thank you for your order!', order: 'Order', sentTo: 'A receipt is on its way to',
-      summary: 'Your order', total: 'Total paid',
-      dlH: 'Your downloads', dlWait: 'Preparing your download links…',
-      dlNone: 'Your download links are on their way by email. If nothing arrives within 15 minutes (check spam), write to support@cadomalo.com.',
-      steps: [
-        ['Download your files', 'Use the buttons above — they work on a computer, tablet or phone.'],
-        ['Check your email', 'We also email your download links, and Stripe sends your receipt. Have a look in spam if you don’t see them.'],
-        ['Print and enjoy', 'Print at 100% (“actual size”) at home or at any copy shop, as often as you need for your family.'],
-      ],
-      help: 'Questions about your order? Write to support@cadomalo.com — we answer within 2 working days.',
-      missing: 'We couldn’t load your order details, but your payment went through if you reached this page from checkout. Email support@cadomalo.com with any questions.',
-      unpaid: 'Your payment is not complete yet. If you were charged, email support@cadomalo.com with your order number.',
-      cta: 'Keep exploring',
-      nboKicker: 'One more idea', nboH: 'Complete the Human Body Wonders library',
-      nboP: 'All 10 Human Body Wonders books — head to teeth, in four languages.',
-      nboCta: 'Add to basket', nboOffer: 'Your buyer-only price', nboOfferCta: 'Yes, add it for',
-      reviewH: 'Loving it?', reviewP: 'Tell other parents how it went — verified buyers get 15% off their next order.', reviewCta: 'Write a review',
-    },
-    fr: {
-      title: 'Merci pour votre commande !', order: 'Commande', sentTo: 'Un reçu arrive à',
-      summary: 'Votre commande', total: 'Total payé',
-      dlH: 'Vos téléchargements', dlWait: 'Préparation de vos liens de téléchargement…',
-      dlNone: 'Vos liens de téléchargement arrivent par e-mail. Si rien n’arrive sous 15 minutes (pensez aux spams), écrivez à support@cadomalo.com.',
-      steps: [
-        ['Téléchargez vos fichiers', 'Utilisez les boutons ci-dessus — ils fonctionnent sur ordinateur, tablette ou téléphone.'],
-        ['Vérifiez vos e-mails', 'Nous vous envoyons aussi vos liens par e-mail, et Stripe vous envoie le reçu. Pensez à regarder dans les spams.'],
-        ['Imprimez et profitez', 'Imprimez à 100 % (« taille réelle ») chez vous ou en boutique, autant que nécessaire pour votre famille.'],
-      ],
-      help: 'Une question sur votre commande ? Écrivez à support@cadomalo.com — nous répondons sous 2 jours ouvrés.',
-      missing: 'Nous n’avons pas pu charger le détail de votre commande, mais si vous arrivez ici depuis le paiement, il a bien été accepté. Écrivez à support@cadomalo.com pour toute question.',
-      unpaid: 'Votre paiement n’est pas encore finalisé. Si vous avez été débité, écrivez à support@cadomalo.com avec votre numéro de commande.',
-      cta: 'Continuer la visite',
-      nboKicker: 'Une idée de plus', nboH: 'Complétez la bibliothèque Merveilles du corps',
-      nboP: 'Les 10 livres Merveilles du corps — de la tête aux dents, en quatre langues.',
-      nboCta: 'Ajouter au panier', nboOffer: 'Votre prix client', nboOfferCta: 'Oui, ajoutez-le pour',
-      reviewH: 'Ça vous plaît ?', reviewP: 'Racontez aux autres parents — les acheteurs vérifiés reçoivent 15 % sur leur prochaine commande.', reviewCta: 'Donner mon avis',
-    },
-  }[lang]
+  const L = t.thanksPage
   const steps = L.steps
-    .map(([h, p], i) => `<li class="thanks-step"><span class="objection-n">${i + 1}</span><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`)
+    .map(({h, p}, i) => `<li class="thanks-step"><span class="objection-n">${i + 1}</span><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`)
     .join('\n            ')
   const b = byId('bundle')
   const bImg = primaryImage(b)
@@ -1158,80 +1160,88 @@ const funnelShell = (path, title, description, body, ogImage) =>
   }))
 
 const videoTag = (v, cls = 'funnel-video') =>
-  `<video class="${cls}" src="${v.src}"${v.poster ? ` poster="${v.poster}"` : ''} muted autoplay loop playsinline preload="metadata" aria-label="Product demo video"></video>`
+  `<video class="${cls}" src="${v.src}"${v.poster ? ` poster="${v.poster}"` : ''} muted autoplay loop playsinline preload="metadata" aria-label="${esc(UI.en.funnel.videoLabel)}"></video>`
 
 function buildOptin() {
   const kit = byId(MINI_KIT)
   const lab = byId('discovery-lab')
-  const mock = onDisk(HERO_KIT_IMG) ? HERO_KIT_IMG : primaryImage(kit) || primaryImage(lab)
+  const F = UI.en.funnel.optin
+  const hero = UI.en.images.homeHero
+  const mock = onDisk(hero) ? hero : primaryImage(kit) || primaryImage(lab)
   const dims = (mock && webpSize(mock)) || {w: 640, h: 640}
   const vid = mediaFor(kit).videos[0]
   const pages = pagesFor(kit).slice(0, 3)
-  const strip = pages.length > 1 ? `<div class="kit-pages">${pages.map((x) => `<img src="${x.src}" alt="${esc((x.alt && x.alt.en) || 'A page from the Mini Discovery Kit')}" width="${x.w || 300}" height="${x.h || 388}" loading="lazy">`).join('')}</div>` : ''
+  const strip = pages.length > 1 ? `<div class="kit-pages">${pages.map((x) => `<img src="${x.src}" alt="${esc((x.alt && x.alt.en) || F.pageAlt)}" width="${x.w || 300}" height="${x.h || 388}" loading="lazy">`).join('')}</div>` : ''
   const body = `    <section class="section funnel-hero">
       <div class="wrap funnel-grid">
         <div class="funnel-copy">
-          <p class="eyebrow">Free Mini Discovery Kit · ages 5–7</p>
-          <h1 class="hero-title"><span>One real science mission.</span><span class="accent">Free, tonight.</span></h1>
-          <p class="lead">The <strong>My Amazing Body Mini Discovery Kit</strong> is Mission 1 of our Discovery Lab: your child explores the 5 senses with simple experiments, cut-outs and a discovery passport. Print it in minutes.</p>
+          <p class="eyebrow">${esc(F.eyebrow)}</p>
+          <h1 class="hero-title"><span>${esc(F.h1)}</span><span class="accent">${esc(F.h2)}</span></h1>
+          <p class="lead">${md(F.lead)}</p>
           <ul class="benefit-list">
-            <li><span class="benefit-check">${icon('check', 14)}</span><span>All of Mission 1 — the 5 senses — with hands-on experiments and cut-outs</span></li>
-            <li><span class="benefit-check">${icon('check', 14)}</span><span>A grown-up guide, the discovery passport and a certificate to celebrate</span></li>
-            <li><span class="benefit-check">${icon('check', 14)}</span><span>One short PDF (US Letter or A4), straight to your inbox</span></li>
+${F.benefits.map((b) => `            <li><span class="benefit-check">${icon('check', 14)}</span><span>${esc(b)}</span></li>`).join('\n')}
           </ul>
           ${optinForm('en', 'optin-email')}
-          <p class="nl-note">The kit is in English. <span lang="fr">Le kit est en anglais.</span></p>
+          <p class="nl-note">${esc(F.langNote)} <span lang="fr">${esc(F.langNoteFr)}</span></p>
         </div>
         <div class="funnel-media">
-          ${mock ? `<img class="kit-mock" src="${mock}" alt="The My Amazing Body Mini Discovery Kit: the cover and pages from the 5 senses mission" width="${dims.w}" height="${dims.h}" fetchpriority="high">` : ''}
+          ${mock ? `<img class="kit-mock" src="${mock}"${srcsetAttr(mock, '(min-width: 900px) 560px, 92vw')} alt="${esc(UI.en.alt.kit)}" width="${dims.w}" height="${dims.h}" fetchpriority="high">` : ''}
           ${strip}
           ${vid ? videoTag(vid) : ''}
         </div>
       </div>
     </section>`
-  funnelShell(FUNNEL.optin, 'Free Mini Discovery Kit: a 5 senses science mission — Cadomalo',
-    'Get the free My Amazing Body Mini Discovery Kit: one real science mission about the 5 senses for ages 5–7, ready to print tonight.', body, mock || undefined)
+  funnelShell(FUNNEL.optin, F.seoTitle, F.seoDescription, body, mock || undefined)
 }
 
 function buildThankYouSample() {
+  const F = UI.en.funnel.thankYou
   const lab = byId('discovery-lab')
   const img = primaryImage(lab)
   const vid = mediaFor(lab).videos[0]
   const books = SHOP.filter((p) => p.category === 'book' && p.funnelPrice)
   const singles = books.length ? `<details class="funnel-singles" data-needs-token hidden>
-          <summary>Or pick single books for ${money(books[0].funnelPrice)} each <s>${money(books[0].price)}</s></summary>
+          <summary>${esc(fill(F.singles, {price: money(books[0].funnelPrice)}))} <s>${money(books[0].price)}</s></summary>
           <ul class="singles-list">${books.map((b) => `<li><span>${esc(b.title.en)} <small>${esc(b.series.en)}</small></span>
             <button type="button" class="btn btn-quiet btn-sm" data-funnel-buy="${b.id}">${money(b.funnelPrice)}</button></li>`).join('')}</ul>
         </details>` : ''
   const body = `    <section class="section funnel-hero" data-offer-page data-expired-url="${productUrl(lab, 'en')}">
       <div class="wrap-narrow center">
-        <p class="funnel-step">${icon('check', 18)} Your Mini Discovery Kit is on its way — check your inbox in a few minutes.</p>
-        <h1>Unlock all 5 missions: a one-time offer, just for you</h1>
-        <p class="lead" style="margin-inline:auto">Your free kit is Mission 1. Get the full <strong>My Amazing Body Discovery Lab</strong> — 38 pages, all 5 hands-on science missions — for a fraction of the shop price.</p>
+        <p class="funnel-step">${icon('check', 18)} ${esc(F.step)}</p>
+        <div class="kit-download">
+          <h2 class="kit-download-h">${esc(F.dlH)}</h2>
+          <p class="kit-download-btns">
+            <a class="btn btn-secondary" href="/api/download?free=body-mini-kit" download>${esc(F.dlLetter)}</a>
+            <a class="btn btn-secondary" href="/api/download?free=body-mini-kit&amp;f=a4" download>${esc(F.dlA4)}</a>
+          </p>
+          <p class="nl-note">${esc(F.dlNote)}</p>
+        </div>
+        <h1>${esc(F.h1)}</h1>
+        <p class="lead" style="margin-inline:auto">${md(F.lead)}</p>
       </div>
       <div class="wrap funnel-grid">
         <div class="funnel-media">
-          ${img ? `<img src="${img}" alt="My Amazing Body Discovery Lab printable pages" width="640" height="640" fetchpriority="high">` : ''}
+          ${img ? `<img src="${img}" alt="${esc(F.imgAlt)}" width="640" height="640" fetchpriority="high">` : ''}
           ${vid ? videoTag(vid) : ''}
         </div>
         <div class="funnel-copy">
           ${priceStack(lab.price, lab.funnelPrice)}
-          <p class="offer-timer" data-offer-timer hidden>${icon('check', 16)} This price is reserved for you for <strong data-offer-left>48:00:00</strong></p>
+          <p class="offer-timer" data-offer-timer hidden>${icon('check', 16)} ${esc(F.timer)} <strong data-offer-left>48:00:00</strong></p>
           <ul class="benefit-list">${lab.benefits.en.map((b) => `<li><span class="benefit-check">${icon('check', 14)}</span><span>${esc(b)}</span></li>`).join('')}</ul>
-          <p><button type="button" class="btn btn-primary btn-lg btn-full" data-funnel-buy="discovery-lab">Yes! Unlock all 5 missions for ${money(lab.funnelPrice)}</button></p>
-          <p class="nl-note">Instant PDF download · secure Stripe checkout · 30-day happiness promise</p>
+          <p><button type="button" class="btn btn-primary btn-lg btn-full" data-funnel-buy="discovery-lab">${esc(fill(F.cta, {price: money(lab.funnelPrice)}))}</button></p>
+          <p class="nl-note">${esc(F.note)}</p>
           <p class="form-status" data-funnel-status role="status"></p>
-          <p class="offer-expired" data-offer-expired hidden>This offer has expired. The Discovery Lab is still available in the shop at ${money(lab.price)}. <a href="${productUrl(lab, 'en')}">See it in the shop</a></p>
+          <p class="offer-expired" data-offer-expired hidden>${esc(fill(F.expired, {price: money(lab.price)}))} <a href="${productUrl(lab, 'en')}">${esc(F.expiredLink)}</a></p>
           ${singles}
-          <p><a class="funnel-skip" href="/">No thanks, I’ll just wait for my free kit</a></p>
+          <p><a class="funnel-skip" href="/">${esc(F.skip)}</a></p>
         </div>
       </div>
     </section>`
-  funnelShell(FUNNEL.thankYou, 'Your Mini Discovery Kit is on its way — Cadomalo',
-    'Your free Mini Discovery Kit is on its way.', body, img || undefined)
+  funnelShell(FUNNEL.thankYou, F.seoTitle, F.seoDescription, body, img || undefined)
 }
 
 function buildMhOffer() {
+  const F = UI.en.funnel.mhOffer
   const mh = byId('mh-bundle')
   const img = primaryImage(mh)
   const vid = mediaFor(mh).videos[0]
@@ -1239,64 +1249,65 @@ function buildMhOffer() {
   const books = SHOP.filter((p) => p.category === 'book' && p.funnelPrice)
   const body = `    <section class="section funnel-hero" data-upsell-page>
       <div class="wrap-narrow center">
-        <p class="funnel-step">${icon('check', 18)} Your order is confirmed — your files are ready on the next page.</p>
-        <h1>Wait! Add all 10 Medical Heroes books with one click</h1>
-        <p class="lead" style="margin-inline:auto">Doctors, nurses, dentists, paramedics and more — ten picture books in four languages that make every check-up feel familiar. Added to your order with the card you just used, no forms.</p>
+        <p class="funnel-step">${icon('check', 18)} ${esc(F.step)}</p>
+        <h1>${esc(F.h1)}</h1>
+        <p class="lead" style="margin-inline:auto">${md(F.lead)}</p>
       </div>
       <div class="wrap funnel-grid">
         <div class="funnel-media">
-          ${img ? `<img src="${img}" alt="Medical Heroes collection" width="640" height="640" fetchpriority="high">` : ''}
+          ${img ? `<img src="${img}" alt="${esc(F.imgAlt)}" width="640" height="640" fetchpriority="high">` : ''}
           ${vid ? videoTag(vid) : ''}
-          ${covers.length > 1 ? `<div class="cover-strip">${covers.map((c) => `<img src="${c}" alt="Medical Heroes book cover" width="120" height="120" loading="lazy">`).join('')}</div>` : ''}
+          ${covers.length > 1 ? `<div class="cover-strip">${covers.map((c) => `<img src="${c}" alt="${esc(F.coverAlt)}" width="120" height="120" loading="lazy">`).join('')}</div>` : ''}
         </div>
         <div class="funnel-copy">
           ${priceStack(mh.price, mh.funnelPrice)}
-          <p class="nl-note">Bought one by one, the 10 books are ${money(mh.compareAt)}.</p>
-          <ul class="benefit-list">${mh.benefits.en.slice(0, 1).concat(['10 picture books, 58 pages each, with colouring pages', 'Every page in English, French, Spanish and German', 'Instant PDF download — added to this order']).map((b) => `<li><span class="benefit-check">${icon('check', 14)}</span><span>${esc(b)}</span></li>`).join('')}</ul>
-          <p><button type="button" class="btn btn-primary btn-lg btn-full" data-one-click>Yes! Add Medical Heroes for ${money(mh.funnelPrice)}</button></p>
-          <p class="nl-note">One click — charged to the card you just used. 30-day happiness promise.</p>
+          <p class="nl-note">${esc(fill(F.compare, {price: money(mh.compareAt)}))}</p>
+          <ul class="benefit-list">${mh.benefits.en.slice(0, 1).concat(F.benefits).map((b) => `<li><span class="benefit-check">${icon('check', 14)}</span><span>${esc(b)}</span></li>`).join('')}</ul>
+          <p><button type="button" class="btn btn-primary btn-lg btn-full" data-one-click>${esc(fill(F.cta, {price: money(mh.funnelPrice)}))}</button></p>
+          <p class="nl-note">${esc(F.note)}</p>
           <p class="form-status" data-funnel-status role="status"></p>
           ${books.length ? `<details class="funnel-singles" data-needs-token hidden>
-            <summary>Or pick single books for ${money(books[0].funnelPrice)} each <s>${money(books[0].price)}</s></summary>
+            <summary>${esc(fill(F.singles, {price: money(books[0].funnelPrice)}))} <s>${money(books[0].price)}</s></summary>
             <ul class="singles-list">${books.filter((b) => b.collection === 'mh').map((b) => `<li><span>${esc(b.title.en)}</span>
               <button type="button" class="btn btn-quiet btn-sm" data-funnel-buy="${b.id}">${money(b.funnelPrice)}</button></li>`).join('')}</ul>
           </details>` : ''}
-          <p><a class="funnel-skip" data-no-thanks href="/order-confirmation">No thanks, take me to my downloads</a></p>
+          <p><a class="funnel-skip" data-no-thanks href="/order-confirmation">${esc(F.skip)}</a></p>
         </div>
       </div>
     </section>`
-  funnelShell(FUNNEL.mhOffer, 'Add Medical Heroes — Cadomalo', 'A one-time offer on the Medical Heroes collection.', body, img || undefined)
+  funnelShell(FUNNEL.mhOffer, F.seoTitle, F.seoDescription, body, img || undefined)
 }
 
 function buildReview() {
+  const F = UI.en.funnel.review
   const options = SHOP.map((p) => `<option value="${p.id}" data-slug="${productSlug(p, 'en')}">${esc(p.title.en)}</option>`).join('')
   const body = `    <section class="section">
       <div class="wrap-narrow">
-        <p class="eyebrow">Reviews</p>
-        <h1>Tell other parents how it went</h1>
-        <p class="lead">Honest reviews help other families choose — the good and the not-so-good. Verified buyers (we check your order email) get a 15% code for their next order once the review is approved.</p>
+        <p class="eyebrow">${esc(F.eyebrow)}</p>
+        <h1>${esc(F.h1)}</h1>
+        <p class="lead">${md(F.lead)}</p>
         <form class="contact-form review-form" data-review-form novalidate>
-          <label for="r-product">Product</label>
-          <select id="r-product" name="productId" required><option value="">Choose a product…</option>${options}</select>
+          <label for="r-product">${esc(F.product)}</label>
+          <select id="r-product" name="productId" required><option value="">${esc(F.choose)}</option>${options}</select>
           <fieldset class="star-input">
-            <legend>Your rating</legend>
+            <legend>${esc(F.rating)}</legend>
             ${[5, 4, 3, 2, 1].map((n) => `<input type="radio" id="r-star-${n}" name="rating" value="${n}" required><label for="r-star-${n}" title="${n} star${n > 1 ? 's' : ''}">★<span class="visually-hidden">${n} star${n > 1 ? 's' : ''}</span></label>`).join('')}
           </fieldset>
-          <label for="r-name">Your first name (shown with the review)</label>
+          <label for="r-name">${esc(F.name)}</label>
           <input id="r-name" name="author" required autocomplete="given-name" maxlength="80">
-          <label for="r-text">Your review</label>
-          <textarea id="r-text" name="body" rows="6" required minlength="20" maxlength="2000" placeholder="What did your child think? How did you use it?"></textarea>
-          <label for="r-photo">Add a photo (optional)</label>
+          <label for="r-text">${esc(F.text)}</label>
+          <textarea id="r-text" name="body" rows="6" required minlength="20" maxlength="2000" placeholder="${esc(F.textPlaceholder)}"></textarea>
+          <label for="r-photo">${esc(F.photo)}</label>
           <input id="r-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
-          <label for="r-email">Order email (not shown — used to verify your purchase and send your 15% code)</label>
+          <label for="r-email">${esc(F.email)}</label>
           <input id="r-email" name="email" type="email" required autocomplete="email">
           <input type="text" name="website" tabindex="-1" autocomplete="off" class="visually-hidden" aria-hidden="true">
-          <button type="submit" class="btn btn-primary">Send my review</button>
+          <button type="submit" class="btn btn-primary">${esc(F.send)}</button>
           <p class="form-status" data-form-status role="status"></p>
         </form>
       </div>
     </section>`
-  funnelShell(FUNNEL.review, 'Write a review — Cadomalo', 'Share your experience with a Cadomalo product.', body)
+  funnelShell(FUNNEL.review, F.seoTitle, F.seoDescription, body)
 }
 
 /* Branded 404 (Vercel serves /404.html for any path with no file or route).

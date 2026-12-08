@@ -80,7 +80,7 @@ const slugify = (s) =>
 const tr = (o, lang) => (o ? o[lang] ?? o.en ?? '' : '')
 const productHref = (p, lang, d) =>
   d.productUrl ? d.productUrl(p, lang)
-    : lang === 'fr' ? `/fr/produits/${slugify(tr(p.title, 'fr'))}` : `/products/${slugify(tr(p.title, 'en'))}`
+    : lang === 'fr' ? `/fr/produits/${(p.slug && p.slug.fr) || slugify(tr(p.title, 'fr'))}` : `/products/${(p.slug && p.slug.en) || slugify(tr(p.title, 'en'))}`
 const onDisk = (url) => !!url && existsSync(join(ROOT, String(url).replace(/^\//, '')))
 const productImage = (p, d) => {
   if (d.primaryImage) return d.primaryImage(p)
@@ -96,7 +96,7 @@ const productImage = (p, d) => {
 const price = (n) => `$${Number(n).toFixed(2)}`
 
 /* inline markup: escape first, then allow [text](/internal) links and **bold** */
-const inline = (s, esc) =>
+export const inline = (s, esc) =>
   esc(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')

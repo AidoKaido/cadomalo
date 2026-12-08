@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Cadomalo editor</title>
+  <link rel="icon" href="/assets/logo-mark.png">
+  <link rel="stylesheet" href="/css/tokens/_index.css">
+  <link rel="stylesheet" href="/css/admin-editor.css">
+</head>
+<body class="ce">
+  <header class="ce-bar">
+    <img class="ce-logo" src="/assets/logo-mark.png" alt="" width="28" height="28">
+    <label class="ce-field ce-page">
+      <span class="ce-visually-hidden">Page</span>
+      <select id="ce-page" aria-label="Page to edit"></select>
+    </label>
+    <div class="ce-seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+    <div class="ce-seg" role="group" aria-label="Mode">
+      <button type="button" data-mode="edit" aria-pressed="true">Edit</button>
+      <button type="button" data-mode="browse" aria-pressed="false">Browse</button>
+    </div>
+    <p class="ce-status" id="ce-status" role="status" aria-live="polite">Loading…</p>
+    <button type="button" class="ce-btn ce-btn-quiet" id="ce-discard" disabled>Undo unsaved</button>
+    <button type="button" class="ce-btn ce-btn-primary" id="ce-save" disabled>Save to staging</button>
+  </header>
+
+  <div class="ce-main">
+    <div class="ce-stage">
+      <iframe id="ce-frame" title="Page preview"></iframe>
+    </div>
+    <aside class="ce-panel" aria-label="Text fields">
+      <div class="ce-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="page">On this page</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="hidden">Hidden text</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="search">Search</button>
+      </div>
+      <div class="ce-tabpanel" data-panel="page"></div>
+      <div class="ce-tabpanel" data-panel="hidden" hidden></div>
+      <div class="ce-tabpanel" data-panel="search" hidden>
+        <label class="ce-field">
+          <span>Find any text on the site</span>
+          <input type="search" id="ce-search" placeholder="e.g. free kit, Bones, bundle" autocomplete="off">
+        </label>
+        <div id="ce-search-results"></div>
+      </div>
+      <p class="ce-legend">
+        <span class="ce-dot ce-dot-unsaved"></span> not saved yet
+        <span class="ce-dot ce-dot-staged"></span> saved, not live yet
+      </p>
+    </aside>
+  </div>
+
+  <dialog class="ce-dialog" id="ce-dialog">
+    <form method="dialog" class="ce-dialog-body"></form>
+  </dialog>
+
+  <script src="/js/admin-editor.js" type="module"></script>
+</body>
+</html>

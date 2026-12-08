@@ -53,10 +53,20 @@ function _isPlaceholder(v) {
 
   // Load the actual gtag.js library (use whichever ID we have).
   const loaderId = hasGA4 ? PIXEL_CONFIG.google : PIXEL_CONFIG.googleAds;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${loaderId}`;
-  document.head.appendChild(script);
+  // Page speed: fetch gtag.js only once the page has drawn (window load,
+  // then idle, max ~1.5 s). Consent defaults and every gtag() call above and
+  // below are queued in dataLayer and replayed when it arrives.
+  const injectGtag = () => {
+    if (window._gtagInjected) return;
+    window._gtagInjected = true;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${loaderId}`;
+    document.head.appendChild(script);
+  };
+  const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(injectGtag, {timeout: 1500}) : setTimeout(injectGtag, 200));
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, {once: true});
 
   gtag('js', new Date());
   if (hasGA4) gtag('config', PIXEL_CONFIG.google, { anonymize_ip: true });

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // One-time (and re-runnable) Brevo setup for the funnel.
 //
-//   BREVO_API_KEY=… node scripts/brevo-setup.js [--dry-run]
+//   BREVO_API_KEY=… node scripts/brevo-setup.js [--dry-run] [--attributes-only]
+//   --attributes-only: only create missing contact attributes (no lists, no templates)
 //
 // Run it from a terminal where BREVO_API_KEY is set (e.g. after
 // `vercel env pull .env.local` and loading it) — never paste the key in chat.
@@ -11,7 +12,8 @@
 //   - lists "Mini Discovery Kit", "Customers", "Cadomalo Newsletter"
 //     (the funnel list used to be called "Routine sample": it is renamed in
 //     place, so its id — env BREVO_LIST_ROUTINE — and the automation stay)
-//   - contact attributes OFFER_TOKEN, OFFER_EXP, FUNNEL_EXP, PURCHASED, MAGNET (text)
+//   - contact attributes OFFER_TOKEN, OFFER_EXP, FUNNEL_EXP, PURCHASED, MAGNET and the
+//     opt-in consent record OPTIN_*, CONSENT_TEXT, UTM_* (all text)
 //   - the 12 email templates in emails/brevo/templates.json. Each entry's
 //     `brevoId` is the live template id: it is updated in place (subject,
 //     name and HTML), so the automations keep pointing at it. Entries without
@@ -27,6 +29,7 @@ import {fileURLToPath} from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DRY = process.argv.includes('--dry-run')
+const ATTRS_ONLY = process.argv.includes('--attributes-only')
 const KEY = process.env.BREVO_API_KEY || process.env.CADOMALO_WEBSITE
 const API = 'https://api.brevo.com/v3'
 const SENDER = {
@@ -40,7 +43,12 @@ const LISTS = {
 }
 // old list names that are renamed to the current one (same id, same automation)
 const LIST_RENAMES = {'Mini Discovery Kit': ['Routine sample']}
-const ATTRIBUTES = ['OFFER_TOKEN', 'OFFER_EXP', 'FUNNEL_EXP', 'PURCHASED', 'MAGNET']
+const ATTRIBUTES = [
+  'OFFER_TOKEN', 'OFFER_EXP', 'FUNNEL_EXP', 'PURCHASED', 'MAGNET',
+  // consent record for single opt-in (api/lead.js) — must exist before signups
+  'OPTIN_SOURCE', 'OPTIN_DATE', 'OPTIN_IP', 'OPTIN_COUNTRY', 'CONSENT_TEXT',
+  'UTM_SOURCE', 'UTM_CAMPAIGN', 'UTM_CONTENT',
+]
 
 if (!KEY) {
   console.error('BREVO_API_KEY is not set in this terminal. Set it as an environment variable first (do not paste it anywhere else).')
@@ -74,9 +82,24 @@ async function all(path, key) {
   return out
 }
 
+async function ensureAttributes() {
+  const attrs = (await api('GET', '/contacts/attributes')).attributes || []
+  for (const name of ATTRIBUTES) {
+    if (attrs.some((a) => a.name === name && a.category === 'normal')) continue
+    console.log(`Creating contact attribute ${name}`)
+    await api('POST', `/contacts/attributes/normal/${name}`, {type: 'text'})
+  }
+}
+
 async function main() {
   console.log(DRY ? 'Dry run — nothing will be created.\n' : '')
   const env = {}
+
+  if (ATTRS_ONLY) {
+    await ensureAttributes()
+    console.log('Attributes done.')
+    return
+  }
 
   // Folder
   const folders = await all('/contacts/folders', 'folders')
@@ -105,13 +128,7 @@ async function main() {
     env[envName] = list.id
   }
 
-  // Attributes
-  const attrs = (await api('GET', '/contacts/attributes')).attributes || []
-  for (const name of ATTRIBUTES) {
-    if (attrs.some((a) => a.name === name && a.category === 'normal')) continue
-    console.log(`Creating contact attribute ${name}`)
-    await api('POST', `/contacts/attributes/normal/${name}`, {type: 'text'})
-  }
+  await ensureAttributes()
 
   // Templates
   const manifest = JSON.parse(readFileSync(join(ROOT, 'emails', 'brevo', 'templates.json'), 'utf8'))
