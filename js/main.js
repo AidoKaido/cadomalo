@@ -601,6 +601,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* ---------- lazy demo videos (page speed) ----------
+     <video data-lazy-video="url" poster preload="none">: nothing but the poster
+     downloads with the page. After window load, each video gets its src and
+     starts playing (muted, looped) once it is within 200px of the screen. */
+  function initLazyVideos() {
+    var vids = $$('video[data-lazy-video]');
+    if (!vids.length) return;
+    var start = function (v) {
+      var src = v.getAttribute('data-lazy-video');
+      if (!src || v.getAttribute('src')) return;
+      v.removeAttribute('data-lazy-video');
+      v.muted = true; v.src = src;
+      var p = v.play && v.play(); if (p && p.catch) p.catch(function () {});
+    };
+    var go = function () {
+      if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } });
+      }, {rootMargin: '200px 0px'});
+      vids.forEach(function (v) { io.observe(v); });
+    };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, {once: true});
+  }
+
   /* ---------- PDP gallery: images + optional demo video ---------- */
   function initGallery() {
     var frame = $('[data-gallery-frame]');
@@ -1019,6 +1043,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initLightbox();
     initShopFilter();
     initGallery();
+    initLazyVideos();
     initStickyBuy();
     initViewContent();
     initOptin();

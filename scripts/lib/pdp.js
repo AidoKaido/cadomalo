@@ -67,7 +67,7 @@ export function renderProductBody(p, lang, t, d) {
     ? `<div class="pdp-cover-tile" style="--tile:${p.color}"><span>${esc(p.series[lang])}</span><strong>${esc(p.title[lang])}</strong></div>`
     : first.kind === 'img'
       ? `<img data-gallery-main src="${first.src}" alt="${esc(first.alt)}" width="800" height="800" fetchpriority="high">`
-      : `<video data-gallery-main src="${first.src}"${first.poster ? ` poster="${first.poster}"` : ''} muted autoplay loop playsinline preload="metadata" aria-label="${esc(T.videoLabel)}"></video>`
+      : `<video data-gallery-main data-lazy-video="${first.src}"${first.poster ? ` poster="${first.poster}"` : ''} muted loop playsinline preload="none" aria-label="${esc(T.videoLabel)}"></video>`
 
   const thumbs = slides.length > 1
     ? `<div class="pdp-thumbs" data-gallery-thumbs>${slides
