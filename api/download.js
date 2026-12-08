@@ -32,7 +32,7 @@ async function productRedirect(req, res) {
   let to = fr ? '/fr/boutique' : '/shop'
   try {
     const p = findProduct(await loadCatalog(), id)
-    if (p && p.source === 'site' && !p.hidden) to = fr ? `/fr/produits/${slugify(p.titleFr || p.title)}` : `/products/${p.slug}`
+    if (p && p.source === 'site' && !p.hidden) to = fr ? `/fr/produits/${p.slugFr || slugify(p.titleFr || p.title)}` : `/products/${p.slug}`
   } catch {}
   res.statusCode = 302
   res.setHeader('Location', to)
