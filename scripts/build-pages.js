@@ -1160,7 +1160,9 @@ const funnelShell = (path, title, description, body, ogImage) =>
   }))
 
 const videoTag = (v, cls = 'funnel-video') =>
-  `<video class="${cls}" src="${v.src}"${v.poster ? ` poster="${v.poster}"` : ''} muted autoplay loop playsinline preload="metadata" aria-label="${esc(UI.en.funnel.videoLabel)}"></video>`
+  /* lazy: only the poster loads with the page; js/main.js initLazyVideos sets
+     src and plays once the page has loaded and the video is near the screen */
+  `<video class="${cls}" data-lazy-video="${v.src}"${v.poster ? ` poster="${v.poster}"` : ''} muted loop playsinline preload="none" aria-label="${esc(UI.en.funnel.videoLabel)}"></video>`
 
 function buildOptin() {
   const kit = byId(MINI_KIT)
