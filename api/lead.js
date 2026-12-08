@@ -116,17 +116,20 @@ export default async function handler(req, res) {
   const body = await readJson(req)
   // Honeypot: bots fill the hidden field. No token → the browser never
   // reaches the thank-you page or fires a Lead for this.
-  if (body.website) return res.status(200).json({ok: true, existing: true})
+  if (body.website) {
+    console.log('[lead] refused reason=honeypot')
+    return res.status(200).json({ok: true, existing: true})
+  }
   const email = String(body.email || '').trim().toLowerCase()
-  if (!isEmail(email)) return res.status(400).json({ok: false, error: 'Please enter a valid email address'})
+  if (!isEmail(email)) return refuse(res, 'invalid', 'Please enter a valid email address')
   if (body.consent !== true && body.consent !== 'true' && body.consent !== 'on' && body.consent !== 1) {
-    return res.status(400).json({ok: false, error: 'Please tick the box so we can email you the free kit'})
+    return refuse(res, 'no_tick', 'Please tick the box so we can email you the free kit')
   }
   const domain = email.split('@').pop()
   if (DISPOSABLE.has(domain)) {
-    return res.status(400).json({ok: false, error: 'Please use your everyday email address — we can’t send the kit to a temporary inbox.'})
+    return refuse(res, 'disposable', 'Please use your everyday email address — we can’t send the kit to a temporary inbox.')
   }
-  if (!(await domainReceivesMail(domain))) return res.status(400).json({ok: false, error: BAD_EMAIL})
+  if (!(await domainReceivesMail(domain))) return refuse(res, 'no_mx', BAD_EMAIL)
 
   const utm = body.utm && typeof body.utm === 'object' ? body.utm : {}
   const consent = {
@@ -161,6 +164,7 @@ export default async function handler(req, res) {
       // consent record), no new Lead.
       const r = await updateContact(email, {attributes: offerAttrs})
       if (!r.ok && r.status !== 204) console.warn('[lead] Brevo update', r.status, JSON.stringify(r.data).slice(0, 200))
+      console.log(`[lead] existing consent=${trackingFromRequest(req, body).mc ? 'yes' : 'no'} capi=skipped event=${eventId || '-'}`)
       return res.status(200).json({ok: true, t, existing: true})
     }
 
@@ -169,7 +173,8 @@ export default async function handler(req, res) {
       console.error('[lead] Brevo', r.status, JSON.stringify(r.data).slice(0, 300))
       return res.status(502).json({ok: false, error: 'We could not sign you up right now. Please try again shortly.'})
     }
-    await sendLeadEvent(req, body, email, base, eventId)
+    const capi = await sendLeadEvent(req, body, email, base, eventId)
+    console.log(`[lead] new consent=${capi === 'no_consent' ? 'no' : 'yes'} capi=${capi} event=${eventId || '-'}`)
     return res.status(200).json({ok: true, t})
   } catch (err) {
     console.error('[lead] error:', err.message)
@@ -177,19 +182,30 @@ export default async function handler(req, res) {
   }
 }
 
+// 400 with a reason class in the log (no email or other personal data).
+function refuse(res, reason, error) {
+  console.log(`[lead] refused reason=${reason}`)
+  return res.status(400).json({ok: false, error})
+}
+
 // Server Lead for Meta (consent only). Never throws; capped at 4 s.
+// Returns 'sent' | 'rejected' | 'no_consent' | 'skipped_<why>' | 'error' for the outcome log.
 async function sendLeadEvent(req, body, email, base, eventId) {
   try {
     const tr = trackingFromRequest(req, body)
-    if (!tr.mc) return
-    await sendCapiEvent({
+    if (!tr.mc) return 'no_consent'
+    const r = await sendCapiEvent({
       event_name: 'Lead',
       event_id: eventId,
       event_source_url: `${base}${OPTIN_PATH}`,
       user_data: {em: email, external_id: email, client_ip_address: tr.ip, client_user_agent: tr.ua, fbp: tr.fbp, fbc: tr.fbc},
       custom_data: {content_name: MAGNET, value: 0, currency: 'USD'},
     })
+    if (r?.ok) return 'sent'
+    if (r?.skipped) return `skipped_${r.skipped}`
+    return r?.status ? 'rejected' : 'error'
   } catch (err) {
     console.warn('[lead] meta capi:', err.message)
+    return 'error'
   }
 }
