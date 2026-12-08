@@ -67,7 +67,10 @@ function normalizeSite(p) {
   const imgs = Array.isArray(p.images) && p.images.length ? p.images : p.img ? [p.img] : []
   return {
     id,
-    slug: p.slug || slugify(titleOf(p, 'en')),
+    // content/catalog.json freezes slugs as {en, fr}; the cart, Stripe
+    // metadata and every lookup use the English slug string.
+    slug: (p.slug && typeof p.slug === 'object' ? p.slug.en : p.slug) || slugify(titleOf(p, 'en')),
+    slugFr: (p.slug && typeof p.slug === 'object' ? p.slug.fr : '') || slugify(titleOf(p, 'fr')),
     title: titleOf(p, 'en'),
     titleFr: titleOf(p, 'fr'),
     price: typeof p.price === 'number' ? p.price : Number(p.price) || 0,
@@ -135,7 +138,7 @@ const SLUG_ALIASES = {'human-body-wonders-all-5-books': 'bundle'}
 export function findProduct(catalog, key) {
   if (!key) return null
   const k = SLUG_ALIASES[String(key)] || String(key)
-  return catalog.find((p) => p.slug === k) || catalog.find((p) => p.source === 'site' && p.id === k) || null
+  return catalog.find((p) => p.slug === k) || catalog.find((p) => p.source === 'site' && (p.id === k || p.slugFr === k)) || null
 }
 
 export const siteProducts = (catalog) => catalog.filter((p) => p.source === 'site')
